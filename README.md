@@ -37,6 +37,6 @@ Un seul fichier `index.html`, sans framework ni compilation. Tester en local : `
 
 - Nouvelle phrase : relancer `outils/phrases.js` puis `outils/voix.py`. Sans enregistrement, la voix de l'appareil prend le relais.
 
-Voix de synthèse : [Piper](https://github.com/rhasspy/piper), voix « siwis » issue du corpus [SIWIS](https://datashare.ed.ac.uk/handle/10283/2353) (CC BY 4.0), rendue plus aiguë.
+Voix de synthèse : [Supertonic 3](https://github.com/supertone-inc/supertonic) (code MIT, modèle OpenRAIL-M), voix n° 1. Chaque phrase est vérifiée par transcription automatique.
 
 Police [Andika](https://software.sil.org/andika/), licence OFL (`fonts/OFL.txt`). Les dessins sont originaux.
