@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les jeux de l'escargot</title>
+<meta name="description" content="Petits jeux de maths pour la grande section de maternelle.">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escargot">
+<style>
+/* Andika : police dessinée pour les lecteurs débutants (a, g, 1, 4 et 7 sans ambiguïté). */
+@font-face{font-family:Andika;src:url(fonts/andika-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Andika;src:url(fonts/andika-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --pre:#c9e3b4;--pre2:#b5d69c;--sapin:#1f4d3a;--papier:#fffdf4;--bave:#dff0a8;
+  --tomate:#d8432b;--miel:#f4b932;--encre:#20302a;--doux:#50665b;--nombre:#2b4ea2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--pre);color:var(--encre);font:400 1.125rem/1.4 Andika,system-ui,sans-serif;
+  display:flex;flex-direction:column;min-height:100dvh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--nombre);outline-offset:3px}
+svg{display:block}
+h1,h2,p{margin:0}
+h1{font-size:1.75rem;line-height:1.2}
+h2{font-size:1.25rem;line-height:1.3}
+
+header{background:var(--sapin);color:#fff;display:flex;align-items:center;gap:4px;
+  padding:env(safe-area-inset-top) 8px 0;min-height:56px}
+nav{display:flex;gap:4px;flex:1;align-self:flex-end}
+nav button{padding:8px 18px;min-height:48px;border-radius:14px 14px 0 0;font-weight:700}
+nav button[aria-current=page]{background:var(--pre);color:var(--encre)}
+.rond{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rond svg{width:28px;height:28px}
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* Accueil */
+.accueil{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.accueil .affiche{width:min(100%,520px)}
+.niveaux{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,560px)}
+.niveau{background:var(--papier);border:4px solid var(--sapin);border-radius:20px;padding:14px 6px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 var(--sapin)}
+.niveau:active,.gros:active,.choix button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sapin)}
+.niveau b{font-size:2.75rem;line-height:1;color:var(--nombre)}
+.salades{display:flex;align-items:center;gap:8px;font-weight:700}
+.salades svg{width:36px;height:36px}
+
+/* Jeu */
+#jeu{display:grid;gap:12px;align-items:start}
+.piste{width:100%;max-height:34dvh}
+.carte{background:var(--papier);border:4px solid var(--sapin);border-radius:24px;padding:14px;
+  display:flex;flex-direction:column;gap:14px;min-height:340px}
+.consigne{display:flex;align-items:center;gap:12px}
+.consigne h2{flex:1;font-size:1.375rem}
+.voix{background:var(--miel);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none}
+.voix svg{width:32px;height:32px}
+.scene{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;min-height:112px}
+.tas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:290px}
+.tas.t2{max-width:136px}
+.o{position:relative;width:48px;height:48px;flex:none}
+.o svg{width:100%;height:100%}
+.petit .o{width:30px;height:30px}
+.petit{gap:5px;max-width:104px}
+.o.vide::before{content:"";position:absolute;inset:4px;border:3px dashed var(--doux);border-radius:50%}
+.o.vu::after{content:attr(data-n);position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;
+  background:var(--nombre);color:#fff;font-weight:700;font-size:1rem;line-height:24px;text-align:center}
+.petit .o.vu::after{min-width:18px;height:18px;line-height:18px;font-size:.8rem;right:-4px;bottom:-4px}
+.op{font-size:2.5rem;font-weight:700;color:var(--tomate);line-height:1}
+.petite-op{font-size:1.75rem}
+.choix .somme{flex-direction:column;flex-wrap:nowrap}
+.suite{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.suite span{width:62px;height:72px;border:4px solid var(--miel);border-radius:12px;display:grid;place-items:center;
+  font-size:2.25rem;font-weight:700;line-height:1;color:var(--nombre);background:#fff}
+.suite .trou{border-style:dashed;color:var(--doux)}
+.suite .juste{background:var(--miel);color:var(--encre)}
+.de{width:96px;height:96px}
+.de circle{fill:var(--encre)}
+.de circle.vu{fill:var(--tomate)}
+.pot{width:112px;height:104px;position:relative}
+.pot svg{width:100%;height:100%}
+.pot.leve>svg{display:none}
+.pot.leve{width:auto;height:auto}
+.panier{border:4px solid #8a5a2b;border-top-style:dashed;border-radius:12px 12px 32px 32px;background:#f3dfb8;
+  min-height:116px;width:100%;max-width:320px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center}
+.reserve{min-height:106px;max-width:320px}
+button.o{padding:0}
+.choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.choix button{background:#fff;border:4px solid var(--sapin);border-radius:20px;min-height:84px;padding:10px 4px;
+  display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;box-shadow:0 5px 0 var(--sapin);position:relative}
+.choix .n{font-size:3rem;font-weight:700;line-height:1;color:var(--nombre)}
+.choix .oui{background:var(--bave)}
+.choix .non{opacity:.55}
+.choix .oui::before,.choix .non::before{position:absolute;top:-14px;left:50%;margin-left:-16px;width:32px;height:32px;border-radius:50%;
+  color:#fff;font-weight:700;line-height:32px;font-size:1.25rem}
+.choix .oui::before{content:"✓";background:#2d7a3e}
+.choix .non::before{content:"✕";background:var(--tomate)}
+.gros{background:var(--miel);border:4px solid var(--sapin);border-radius:20px;min-height:64px;padding:8px 28px;font-weight:700;
+  font-size:1.375rem;box-shadow:0 5px 0 var(--sapin);align-self:center}
+.gros:disabled{opacity:.45;cursor:default}
+.saute{animation:saute .5s ease-out}
+@keyframes saute{40%{transform:translateY(-10px) scale(1.12)}}
+.fin{align-items:center;justify-content:center;text-align:center}
+.fin svg{width:min(70%,240px)}
+
+@media (min-width:760px) and (orientation:landscape){
+  #jeu{grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100dvh - 96px)}
+  .piste{max-height:none}
+}
+@media (max-width:380px){.consigne h2{font-size:1.2rem}.o{width:42px;height:42px}.choix .n{font-size:2.5rem}main{padding:10px}}
+
+@media (max-height:700px) and (orientation:portrait){
+  .piste{max-height:26dvh}.carte{padding:10px;gap:10px;min-height:0}#jeu{gap:10px}main{padding:8px 10px}
+  .panier{min-height:80px;padding:6px}.reserve{gap:6px}.reserve,.panier{max-width:none}.scene{gap:8px}
+}
+@media (min-width:760px){
+  .o{width:64px;height:64px}.petit .o{width:40px;height:40px}.petit{max-width:136px}
+  .tas{max-width:380px}.tas.t2{max-width:150px}.panier,.reserve{max-width:400px}.panier{min-height:156px}
+  .consigne h2{font-size:1.75rem}.choix button{min-height:112px}.choix .n{font-size:4rem}
+  .suite span{width:80px;height:92px;font-size:3rem}.de{width:128px;height:128px}.pot{width:140px;height:130px}
+}
+
+/* Réglages */
+.reglages{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:24px;user-select:text;-webkit-user-select:text}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+legend{font-weight:700;padding:0;margin-bottom:4px}
+label{display:flex;gap:12px;align-items:center;min-height:44px}
+input{width:24px;height:24px;accent-color:var(--sapin);flex:none;margin:0}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:8px 4px;border-bottom:2px solid var(--pre2);font-weight:400}
+th{font-weight:700}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+.note{color:#3d5247;font-size:1rem}
+.lien{text-decoration:underline;min-height:44px;align-self:flex-start}
+@media (prefers-reduced-motion:reduce){.saute{animation:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="etoile" viewBox="0 0 48 48"><path d="M24 4l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z" fill="#f4b932" stroke="#a86d06" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="pomme" viewBox="0 0 48 48"><path d="M24 15c-5-5-18-3-18 11 0 10 8 18 13 18 2 0 3-1 5-1s3 1 5 1c5 0 13-8 13-18 0-14-13-16-18-11z" fill="#d8432b" stroke="#8c2414" stroke-width="2.5"/><path d="M24 15c0-5 1-8 4-11" fill="none" stroke="#5b3a1c" stroke-width="3" stroke-linecap="round"/><path d="M28 10c4-5 9-5 12-4-1 4-6 7-12 4z" fill="#4f9a45"/><path d="M12 25c0-4 2-6 5-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="carotte" viewBox="0 0 48 48"><path d="M30 15c-5-5-13-2-17 7L4 43c0 1 1 2 2 1l20-10c8-4 10-13 4-19z" fill="#f08a24" stroke="#a4520a" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 21l5 4M12 31l4 3M25 28l3 4" stroke="#a4520a" stroke-width="2.5" stroke-linecap="round"/><path d="M31 16c-2-6 0-10 3-13 2 4 2 7 1 10 3-3 6-4 10-3-2 5-7 8-14 6z" fill="#4f9a45" stroke="#2c6426" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="champignon" viewBox="0 0 48 48"><path d="M17 26h14l2 14c0 5-18 5-18 0z" fill="#fff3da" stroke="#8a6a3b" stroke-width="2.5"/><path d="M4 26C4 13 13 5 24 5s20 8 20 21c0 4-40 4-40 0z" fill="#b8478f" stroke="#6d2152" stroke-width="2.5"/><circle cx="16" cy="17" r="4" fill="#fff"/><circle cx="30" cy="13" r="3.5" fill="#fff"/><circle cx="35" cy="22" r="3" fill="#fff"/></symbol>
+  <symbol id="coccinelle" viewBox="0 0 48 48"><path d="M18 9l-4-6M30 9l4-6" stroke="#20302a" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="13" r="8" fill="#20302a"/><ellipse cx="24" cy="28" rx="17" ry="16" fill="#d8432b" stroke="#20302a" stroke-width="2.5"/><path d="M24 12v32" stroke="#20302a" stroke-width="2.5"/><g fill="#20302a"><circle cx="16" cy="23" r="3"/><circle cx="32" cy="23" r="3"/><circle cx="15" cy="33" r="3"/><circle cx="33" cy="33" r="3"/></g></symbol>
+  <symbol id="poisson" viewBox="0 0 48 48"><path d="M32 24l13-11v22z" fill="#1f7fa8" stroke="#0e4b66" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="20" cy="24" rx="17" ry="12" fill="#45b3d8" stroke="#0e4b66" stroke-width="2.5"/><path d="M22 14c4 6 4 14 0 20" fill="none" stroke="#0e4b66" stroke-width="2.5"/><circle cx="12" cy="21" r="3" fill="#0e2a38"/></symbol>
+  <symbol id="feuille" viewBox="0 0 48 48"><path d="M7 41C3 18 18 5 43 6c2 25-12 39-32 33z" fill="#62ab4b" stroke="#2c6426" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 44L32 17M17 32V20M22 27h11" fill="none" stroke="#2c6426" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="ballon" viewBox="0 0 48 48"><path d="M24 36c-3 4 3 6 0 11" fill="none" stroke="#50665b" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="19" rx="14" ry="17" fill="#7a5bc0" stroke="#432a7d" stroke-width="2.5"/><path d="M20 38l4-4 4 4z" fill="#432a7d"/><path d="M16 17c0-4 2-7 5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="fleur" viewBox="0 0 48 48"><g fill="#fff" stroke="#7a88a8" stroke-width="2"><ellipse cx="24" cy="11" rx="7" ry="9"/><ellipse cx="24" cy="37" rx="7" ry="9"/><ellipse cx="11" cy="24" rx="9" ry="7"/><ellipse cx="37" cy="24" rx="9" ry="7"/></g><circle cx="24" cy="24" r="8" fill="#f4b932" stroke="#a86d06" stroke-width="2.5"/></symbol>
+  <symbol id="salade" viewBox="0 0 80 80"><g stroke="#2c6426" stroke-width="3" stroke-linejoin="round"><path d="M40 74C12 76 2 58 8 46c-6-10 2-20 10-20 2-12 14-18 22-14 8-4 20 2 22 14 8 0 16 10 10 20 6 12-4 30-32 28z" fill="#62ab4b"/><path d="M40 74C22 72 16 58 22 48c-2-10 6-16 18-14 12-2 20 4 18 14 6 10 0 24-18 26z" fill="#93cc63"/><path d="M40 72V44M40 60l-9-9M40 60l9-9" fill="none" stroke-linecap="round"/></g></symbol>
+  <symbol id="escargot" viewBox="0 0 80 64"><path d="M62 24L58 6M69 25l5-17" stroke="#1f4d3a" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="6" r="4" fill="#1f4d3a"/><circle cx="74" cy="8" r="4" fill="#1f4d3a"/><path d="M4 59c10-8 40 0 47-12 4-8 2-24 14-24 11 0 14 10 11 20-4 14-14 18-26 18H7c-3 0-4-1-3-2z" fill="#f3cf9a" stroke="#1f4d3a" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="31" r="23" fill="#d8432b" stroke="#1f4d3a" stroke-width="3"/><path d="M31 31c0-5 8-4 8 2 0 9-15 10-16-1-1-13 20-17 24-3" fill="none" stroke="#ffe3a3" stroke-width="4.5" stroke-linecap="round"/><path d="M64 37c2 3 6 3 8 0" fill="none" stroke="#1f4d3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="64" cy="31" r="2" fill="#1f4d3a"/><circle cx="71" cy="31" r="2" fill="#1f4d3a"/></symbol>
+  <symbol id="pot" viewBox="0 0 112 104"><path d="M22 34L10 96c0 6 92 6 92 0L90 34z" fill="#c9713f" stroke="#6e3412" stroke-width="4" stroke-linejoin="round" transform="translate(0 -4)"/><rect x="16" y="14" width="80" height="22" rx="5" fill="#dd8a58" stroke="#6e3412" stroke-width="4"/><text x="56" y="80" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="42" fill="#fff">?</text></symbol>
+  <symbol id="i-son" viewBox="0 0 32 32"><path d="M4 12h6l8-7v22l-8-7H4z" fill="#20302a"/><path d="M22 11c3 3 3 7 0 10M26 7c5 5 5 13 0 18" fill="none" stroke="#20302a" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 28 28"><path d="M17 5l-9 9 9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 28 28"><path d="M3 8h22M3 20h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="8" r="4" fill="#1f4d3a" stroke="#fff" stroke-width="3"/><circle cx="10" cy="20" r="4" fill="#1f4d3a" stroke="#fff" stroke-width="3"/></symbol>
+</defs></svg>
+
+<header>
+  <button class="rond" id="bRetour" aria-label="Retour" hidden><svg><use href="#i-retour"/></svg></button>
+  <nav id="onglets" aria-label="Matières"></nav>
+  <button class="rond" id="bReglages" aria-label="Réglages pour les parents"><svg><use href="#i-reglages"/></svg></button>
+</header>
+<main id="vue"></main>
+
+<script>
+'use strict';
+/* ---------- Outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const alea = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const melange = t => { t = [...t]; for (let i = t.length - 1; i > 0; i--) { const j = alea(0, i); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+const un = t => t[alea(0, t.length - 1)];
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+const typo = s => s.replace(/ ([?!])/g, '\u00a0$1');
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* Le stockage est commun à tous les sites bartras.github.io : clé propre à ce site. */
+const CLE = 'escargot-v1';
+const etat = Object.assign({voix: true, regle: 'un', salades: 0, bilan: {}}, (() => {
+  try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; }
+})());
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
+
+/* ---------- Voix et sons ---------- */
+let voixFr = null;
+const synth = window.speechSynthesis;
+const chercherVoix = () => { const v = synth.getVoices().filter(x => /^fr/i.test(x.lang)); voixFr = v.find(x => /fr.FR/i.test(x.lang)) || v[0] || null; };
+if (synth) { chercherVoix(); synth.addEventListener?.('voiceschanged', chercherVoix); }
+/* Se termine à la fin de la phrase, ou après un délai si le navigateur ne le signale pas. */
+function dire(texte) {
+  if (!etat.voix || !synth) return attendre(Math.min(700, 250 + texte.length * 20));
+  synth.cancel();
+  return new Promise(fin => {
+    const u = new SpeechSynthesisUtterance(texte);
+    u.lang = 'fr-FR'; u.rate = .9; if (voixFr) u.voice = voixFr;
+    u.onend = u.onerror = fin;
+    setTimeout(fin, 900 + texte.length * 90);
+    synth.speak(u);
+  });
+}
+const taire = () => synth && synth.cancel();
+let audio;
+function son(notes) {
+  if (!etat.voix) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .11;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .26);
+    });
+  } catch {}
+}
+
+/* ---------- Niveaux ---------- */
+/* max : plus grande quantité ; suite : plus grand nombre dans « avant / après » ; choix : réponses proposées */
+const NIVEAUX = {
+  1: {max: 5, suite: 10, choix: 2},
+  2: {max: 8, suite: 20, choix: 3},
+  3: {max: 10, suite: 30, choix: 3},
+};
+
+/* ---------- Dessins ---------- */
+const OBJETS = {
+  etoile: "d'étoiles", pomme: 'de pommes', carotte: 'de carottes', champignon: 'de champignons', coccinelle: 'de coccinelles',
+  poisson: 'de poissons', feuille: 'de feuilles', ballon: 'de ballons', fleur: 'de fleurs',
+};
+const nomPluriel = o => OBJETS[o].replace(/^d['e] ?/, '');
+const objets = k => melange(Object.keys(OBJETS)).slice(0, k);
+const dessin = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const pose = () => `transform:translate(${alea(-4, 4)}px,${alea(-4, 4)}px) rotate(${alea(-12, 12)}deg)`;
+const tas = (o, n, cls = '') => `<div class="tas ${cls}">${Array.from({length: n}, () => `<span class="o" style="${pose()}">${dessin(o)}</span>`).join('')}</div>`;
+const vides = n => Array.from({length: n}, () => '<span class="o vide"></span>').join('');
+const POINTS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
+const de = n => `<svg class="de" viewBox="0 0 96 96" role="img" aria-label="Dé"><rect x="3" y="3" width="90" height="90" rx="18" fill="#fff" stroke="#1f4d3a" stroke-width="5"/>${
+  POINTS[n].map(p => `<circle cx="${24 + (p - 1) % 3 * 24}" cy="${24 + Math.floor((p - 1) / 3) * 24}" r="9"/>`).join('')}</svg>`;
+
+/* ---------- Questions ---------- */
+const chiffre = (n, ok) => ({html: `<span class="n">${n}</span>`, ok, nom: String(n)});
+/* La bonne réponse et ses voisins les plus proches, dans le désordre. */
+function chiffres(bon, k, exclus = []) {
+  const autres = [bon - 1, bon + 1, bon - 2, bon + 2, bon + 3].filter(x => x > 0 && !exclus.includes(x));
+  const proches = melange(autres.slice(0, 2)), loin = autres.slice(2);
+  return melange([bon, ...[...proches, ...loin].slice(0, k - 1)]).map(n => chiffre(n, n === bon));
+}
+const coupe = (total, min = 1) => { const a = alea(min, total - min); return [a, total - a]; };
+
+/* Chaque type renvoie : texte (affiché et lu), scene, choix, et corrige(scène, bonBouton)
+   qui prépare la correction et donne les éléments à compter et la phrase de fin. */
+const TYPES = {
+  compter: {nom: 'Compter une collection', rang: 1, icone: g => g('etoile'), cree(N) {
+    const [o] = objets(1), n = alea(2, N.max);
+    return {texte: `Combien y a-t-il ${OBJETS[o]} ?`, scene: tas(o, n), choix: chiffres(n, N.choix),
+      corrige: s => ({liste: $$('.o', s), phrase: `Il y en a ${n}.`})};
+  }},
+  de: {nom: 'Lire un dé', rang: 1, icone: (g, t) => t('⚄'), cree(N) {
+    if (N.max === 5) {
+      const n = alea(1, 6);
+      return {texte: 'Combien de points sur le dé ?', scene: de(n), choix: chiffres(n, N.choix),
+        corrige: s => ({liste: $$('circle', s), phrase: `Il y a ${n} point${n > 1 ? 's' : ''}.`})};
+    }
+    const total = alea(4, N.max), a = alea(Math.max(1, total - 6), Math.min(6, total - 1));
+    return {texte: 'Combien de points en tout ?', scene: de(a) + de(total - a), choix: chiffres(total, N.choix),
+      corrige: s => ({liste: $$('circle', s), phrase: `Il y a ${total} points en tout.`})};
+  }},
+  groupe: {nom: 'Trouver le bon groupe', rang: 1, icone: (g, t) => t('4 ?'), cree(N) {
+    const n = alea(2, N.max), os = objets(N.choix);
+    const choix = chiffres(n, N.choix).map((c, i) => ({html: tas(os[i], +c.nom, 'petit'), ok: c.ok, nom: `${c.nom} ${nomPluriel(os[i])}`}));
+    return {texte: `Touche le groupe de ${n}.`, scene: `<div class="suite"><span>${n}</span></div>`, choix,
+      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Voilà le groupe de ${n}.`})};
+  }},
+  comparer: {nom: 'Comparer', rang: 1, icone: (g, t) => t('< >'), cree(N) {
+    const plus = Math.random() < .5, ecart = N.max === 5 ? 2 : 1, os = objets(N.choix);
+    let ns; do { ns = Array.from({length: N.choix}, () => alea(1, N.max)); ns.sort((a, b) => a - b); }
+    while (ns.some((x, i) => i && x - ns[i - 1] < ecart));
+    const bon = plus ? ns.at(-1) : ns[0];
+    return {texte: `Où y en a-t-il le ${plus ? 'plus' : 'moins'} ?`, scene: '',
+      choix: melange(ns).map((n, i) => ({html: tas(os[i], n, 'petit'), ok: n === bon, nom: `${n} ${nomPluriel(os[i])}`})),
+      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Ici il y en a ${bon}. C'est le ${plus ? 'plus' : 'moins'}.`})};
+  }},
+  avant: {nom: "Le nombre d'avant", rang: 2, icone: (g, t) => t('? 5'), cree(N) {
+    const n = alea(3, N.suite);
+    return {texte: `Quel nombre vient juste avant ${n} ?`, scene: `<div class="suite"><span class="trou">?</span><span>${n}</span></div>`,
+      choix: chiffres(n - 1, N.choix, [n]).map(c => c), corrige: s => bande(s, n - 1, `Juste avant ${n}, c'est ${n - 1}.`)};
+  }},
+  apres: {nom: "Le nombre d'après", rang: 2, icone: (g, t) => t('5 ?'), cree(N) {
+    const n = alea(2, N.suite - 1);
+    return {texte: `Quel nombre vient juste après ${n} ?`, scene: `<div class="suite"><span>${n}</span><span class="trou">?</span></div>`,
+      choix: chiffres(n + 1, N.choix, [n]), corrige: s => bande(s, n + 1, `Juste après ${n}, c'est ${n + 1}.`)};
+  }},
+  donner: {nom: 'Donner une quantité', rang: 2, icone: g => g('pomme'), cree(N) {
+    const [o] = objets(1), n = alea(2, N.max);
+    return {texte: `Mets ${n} ${nomPluriel(o)} dans le panier.`, panier: n, choix: [],
+      scene: `<div class="panier" aria-label="Panier"></div><div class="tas reserve">${
+        Array.from({length: N.max + 2}, () => `<button class="o" aria-label="${o}">${dessin(o)}</button>`).join('')}</div>`,
+      corrige: s => {
+        const p = $('.panier', s), r = $('.reserve', s);
+        while (p.children.length > n) r.append(p.lastChild);
+        while (p.children.length < n) p.append(r.firstChild);
+        return {liste: [...p.children], phrase: `Voilà ${n} ${nomPluriel(o)}.`};
+      }};
+  }},
+  manque: {nom: 'Compléter', rang: 3, icone: g => g('vide'), cree(N) {
+    const total = alea(3, N.max), a = alea(Math.max(1, total - 5), total - 1), m = total - a, [o] = objets(1);
+    /* Au niveau 1, les places vides restent visibles pour aider. */
+    return {texte: `Combien en manque-t-il pour faire ${total} ?`, scene: tas(o, a).replace(/<\/div>$/, (N.max === 5 ? vides(m) : '') + '</div>'),
+      choix: chiffres(m, N.choix), corrige: s => {
+        if (N.max !== 5) $('.tas', s).insertAdjacentHTML('beforeend', vides(m));
+        return {liste: $$('.vide', s), phrase: `${a} et ${m}, ça fait ${total}. Il en manque ${m}.`};
+      }};
+  }},
+  plus: {nom: 'Ajouter', rang: 3, icone: (g, t) => t('+'), cree(N) {
+    const total = alea(3, N.max), [a, b] = coupe(total), [x, y] = objets(2);
+    return {texte: 'Combien y en a-t-il en tout ?', scene: `${tas(x, a, 't2')}<span class="op">+</span>${tas(y, b, 't2')}`, choix: chiffres(total, N.choix),
+      corrige: s => ({liste: $$('.o', s), phrase: `${a} et ${b}, ça fait ${total}.`})};
+  }},
+  addition: {nom: "Trouver l'addition", rang: 3, icone: (g, t) => t('+ ?'), cree(N) {
+    const total = alea(3, N.max), [x, y] = objets(2);
+    const choix = chiffres(total, N.choix, [1]).map(c => {
+      const [a, b] = coupe(+c.nom);
+      return {ok: c.ok, cls: 'somme', nom: `${a} plus ${b}`, html: `${tas(x, a, 'petit')}<span class="op petite-op">+</span>${tas(y, b, 'petit')}`};
+    });
+    return {texte: `Où y en a-t-il ${total} en tout ?`, scene: `<div class="suite"><span>${total}</span></div>`, choix,
+      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Ici, ça fait ${total}.`})};
+  }},
+  cache: {nom: 'Trouver la partie cachée', rang: 3, icone: g => g('pot'), cree(N) {
+    const total = alea(3, N.max), c = alea(1, Math.min(5, total - 1)), v = total - c, [o] = objets(1);
+    return {texte: `Il y a ${total} ${nomPluriel(o)}. Combien sont sous le pot ?`, scene: `${tas(o, v, 't2')}<div class="pot">${dessin('pot')}</div>`,
+      choix: chiffres(c, N.choix), corrige: s => {
+        const p = $('.pot', s); p.classList.add('leve'); p.insertAdjacentHTML('beforeend', tas(o, c, 't2'));
+        return {liste: $$('.o', p), phrase: `${v} et ${c}, ça fait ${total}. Il y en avait ${c} sous le pot.`};
+      }};
+  }},
+};
+function bande(s, bon, phrase) {
+  const debut = Math.max(1, bon - 2);
+  s.innerHTML = `<div class="suite">${Array.from({length: 4}, (_, i) => `<span${debut + i === bon ? ' class="juste"' : ''}>${debut + i}</span>`).join('')}</div>`;
+  return {liste: [], phrase};
+}
+
+/* ---------- Piste ---------- */
+const CASES = 12;
+const CHEMIN = 'M52 50H330A50 50 0 0 1 330 150H92A50 50 0 0 0 92 250H338';
+function dessinePiste(types) {
+  const NS = 'http://www.w3.org/2000/svg', p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', CHEMIN);
+  const L = p.getTotalLength(), pas = L / CASES;
+  let traits = '', icones = '';
+  for (let i = 0; i <= CASES; i++) {
+    const a = p.getPointAtLength(Math.max(0, i * pas - .5)), b = p.getPointAtLength(Math.min(L, i * pas + .5));
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / d * 36, ny = (b.x - a.x) / d * 36, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+    traits += `<path d="M${x - nx} ${y - ny}L${x + nx} ${y + ny}"/>`;
+    if (i === CASES) break;
+    const c = p.getPointAtLength((i + .5) * pas);
+    const g = id => id === 'vide' ? `<circle cx="${c.x}" cy="${c.y}" r="14" fill="none" stroke="#50665b" stroke-width="3.5" stroke-dasharray="6 5"/>`
+      : `<use href="#${id}" x="${c.x - 17}" y="${c.y - 17}" width="34" height="34"/>`;
+    const t = s => s === '⚄' ? `<g transform="translate(${c.x - 16} ${c.y - 16}) scale(.333)">${de(5).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
+      : `<text x="${c.x}" y="${c.y + 9}" text-anchor="middle">${s}</text>`;
+    icones += TYPES[types[i]].icone(g, t);
+  }
+  return {L, pas, svg: `<svg class="piste" viewBox="0 0 430 300" role="img" aria-label="La piste de l'escargot">
+    <path d="${CHEMIN}" fill="none" stroke="#1f4d3a" stroke-width="80"/>
+    <path d="${CHEMIN}" fill="none" stroke="#fffdf4" stroke-width="72"/>
+    <path class="bave" d="${CHEMIN}" fill="none" stroke="#dff0a8" stroke-width="72" stroke-dasharray="0 ${L + 10}"/>
+    <g stroke="#1f4d3a" stroke-width="4">${traits}</g>
+    <g font-family="Andika,sans-serif" font-weight="700" font-size="25" fill="#2b4ea2">${icones}</g>
+    <use href="#salade" x="342" y="206" width="84" height="84"/>
+    <g class="pion"><use href="#escargot" x="-35" y="-34" width="70" height="56"/></g></svg>`};
+}
+function placer(d) {
+  const c = $('.bave'), p = c.getPointAtLength(d), q = c.getPointAtLength(Math.min(jeu.L, d + 1)), r = c.getPointAtLength(Math.max(0, d - 1));
+  $('.pion').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${q.x < r.x - .3 ? -1 : 1} 1)`);
+  c.setAttribute('stroke-dasharray', `${Math.max(0, d)} ${jeu.L + 10}`);
+}
+function glisser(vers) {
+  const de0 = jeu.d, t0 = performance.now(), duree = calme ? 0 : Math.min(1600, 500 + Math.abs(vers - de0) * 2.5), moi = jeu;
+  return new Promise(fin => (function pasSuivant(t) {
+    if (jeu !== moi) return;
+    const k = duree ? Math.min(1, Math.max(0, (t - t0) / duree)) : 1;
+    moi.d = de0 + (vers - de0) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2);
+    placer(moi.d);
+    k < 1 ? requestAnimationFrame(pasSuivant) : fin();
+  })(t0));
+}
+
+/* ---------- Partie ---------- */
+let jeu = null;
+const centre = i => (i + .5) * jeu.pas;
+
+function tirerCases() {
+  const rang = r => melange(Object.keys(TYPES).filter(k => TYPES[k].rang === r));
+  /* 11 types pour 12 cases : du plus simple au plus difficile, avec une révision au milieu. */
+  return [...rang(1), ...rang(2), rang(1)[0], ...rang(3)];
+}
+function demarrer(niveau) {
+  const types = tirerCases(), p = dessinePiste(types);
+  jeu = {niveau, types, pos: 0, d: 0, L: p.L, pas: p.pas, tour: 0};
+  $('#vue').innerHTML = `<div id="jeu">${p.svg}<section class="carte" aria-live="polite"></section></div>`;
+  jeu.d = centre(0); placer(jeu.d);
+  entete(true);
+  poser();
+}
+function poser() {
+  const moi = jeu, type = moi.types[moi.pos];
+  let q, sig; do { q = TYPES[type].cree(NIVEAUX[moi.niveau]); sig = type + q.texte + q.scene.replace(/ style="[^"]*"/g, ''); } while (sig === moi.derniere && ++moi.tour % 8);
+  moi.derniere = sig;
+  moi.q = q; moi.fini = false;
+  const c = $('.carte');
+  c.className = 'carte';
+  c.innerHTML = `<div class="consigne"><button class="voix" aria-label="Écouter la consigne">${dessin('i-son')}</button><h2>${typo(q.texte)}</h2></div>
+    ${q.scene ? `<div class="scene">${q.scene}</div>` : ''}
+    ${q.panier ? '<button class="gros" id="valider" disabled>J\'ai fini</button>'
+      : `<div class="choix"${q.scene ? '' : ' style="flex:1"'}>${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>`}`;
+  $('.voix').onclick = () => { if (!moi.fini) dire(q.texte); };
+  $$('.choix button').forEach(b => b.onclick = () => repondre(q.choix[b.dataset.i].ok, b));
+  if (q.panier) {
+    const panier = $('.panier'), reserve = $('.reserve'), ok = $('#valider');
+    $$('.scene button.o').forEach(b => b.onclick = () => {
+      if (moi.fini) return;
+      (b.parentNode === panier ? reserve : panier).append(b);
+      ok.disabled = !panier.children.length;
+    });
+    ok.onclick = () => repondre(panier.children.length === q.panier, null);
+  }
+  dire(q.texte);
+}
+function noter(type, ok) {
+  const b = etat.bilan[type] = [...(etat.bilan[type] || []), ok ? 1 : 0].slice(-10);
+  sauver(); return b;
+}
+async function repondre(ok, bouton) {
+  const moi = jeu, q = moi.q;
+  if (moi.fini) return;
+  moi.fini = true;
+  noter(moi.types[moi.pos], ok);
+  const bon = $$('.choix button').find(b => q.choix[b.dataset.i].ok);
+  $('#valider')?.remove();
+  if (ok) {
+    bouton?.classList.add('oui', 'saute');
+    son([523, 659, 784]);
+    await Promise.all([dire(un(['Bravo !', 'Oui !', 'Super !', 'Bien joué !'])), attendre(700)]);
+    if (jeu !== moi) return;
+    moi.pos++;
+    if (moi.pos === CASES) return gagner();
+    await glisser(centre(moi.pos));
+    if (jeu === moi) poser();
+    return;
+  }
+  bouton?.classList.add('non');
+  son([330, 262]);
+  let suite = false;
+  const b = document.createElement('button');
+  b.className = 'gros'; b.textContent = 'On continue';
+  b.onclick = async () => {
+    if (suite) return; suite = true; taire(); b.disabled = true;
+    const cible = etat.regle === 'depart' ? 0 : etat.regle === 'un' ? Math.max(0, moi.pos - 1) : moi.pos;
+    if (cible !== moi.pos) { moi.pos = cible; await glisser(centre(cible)); }
+    if (jeu === moi) poser();
+  };
+  $('.carte').append(b);
+  const actif = () => jeu === moi && !suite;
+  await dire('Presque ! On regarde ensemble.');
+  if (!actif()) return;
+  bon?.classList.add('oui');
+  const {liste, phrase} = q.corrige($('.scene') || $('.carte'), bon);
+  for (const [i, e] of liste.entries()) {
+    e.dataset.n = i + 1; e.classList.add('vu');
+    await Promise.all([dire(String(i + 1)), attendre(450)]);
+    if (!actif()) return;
+  }
+  $('.consigne h2').textContent = typo(phrase);
+  dire(phrase);
+}
+async function gagner() {
+  const moi = jeu;
+  await glisser(moi.L);
+  if (jeu !== moi) return;
+  etat.salades++; sauver();
+  son([523, 659, 784, 1047, 784, 1047]);
+  const c = $('.carte');
+  c.className = 'carte fin';
+  c.innerHTML = `<svg viewBox="0 0 170 90" aria-hidden="true"><use href="#salade" x="84" y="4" width="84" height="84"/><use href="#escargot" x="4" y="18" width="88" height="70"/></svg>
+    <h1>Gagné !</h1><p>L'escargot a mangé sa salade.</p><button class="gros">Rejouer</button>`;
+  $('.gros').onclick = () => demarrer(moi.niveau);
+  dire("Gagné ! L'escargot a mangé sa salade.");
+}
+
+/* ---------- Pages ---------- */
+const ONGLETS = {
+  maths: {nom: 'Maths', page() {
+    const p = dessinePiste(['compter', 'groupe', 'de', 'comparer', 'avant', 'donner', 'apres', 'compter', 'manque', 'plus', 'cache', 'addition']);
+    $('#vue').innerHTML = `<div class="accueil"><h1>La piste de l'escargot</h1><div class="affiche">${p.svg}</div>
+      <p>Réponds juste pour emmener l'escargot jusqu'à sa salade.</p>
+      <div class="niveaux">${Object.entries(NIVEAUX).map(([k, n]) => `<button class="niveau" data-n="${k}"><span>Jusqu'à</span><b>${n.max}</b></button>`).join('')}</div>
+      ${etat.salades ? `<p class="salades">${dessin('salade')} ${etat.salades} salade${etat.salades > 1 ? 's' : ''} mangée${etat.salades > 1 ? 's' : ''}</p>` : ''}</div>`;
+    jeu = {L: p.L}; placer(p.pas / 2); jeu = null;
+    $$('.niveau').forEach(b => b.onclick = () => { location.hash = 'maths/' + b.dataset.n; });
+  }},
+  lecture: {nom: 'Lecture', page() {
+    $('#vue').innerHTML = `<div class="accueil"><svg style="width:min(60%,240px);aspect-ratio:80/64"><use href="#escargot"/></svg>
+      <h1>L'escargot arrive</h1><p>Les jeux de lecture ne sont pas encore prêts.</p></div>`;
+  }},
+};
+function reglages() {
+  const radio = (v, t) => `<label><input type="radio" name="regle" value="${v}"${etat.regle === v ? ' checked' : ''}>${t}</label>`;
+  const lignes = Object.entries(TYPES).filter(([k]) => etat.bilan[k]?.length).map(([k, t]) => {
+    const b = etat.bilan[k], r = b.reduce((x, y) => x + y, 0);
+    return `<tr><td>${t.nom}</td><td>${r} sur ${b.length}${b.length >= 5 ? (r / b.length >= .8 ? ', acquis' : ', à revoir') : ''}</td></tr>`;
+  }).join('');
+  $('#vue').innerHTML = `<div class="reglages"><h1>Réglages pour les parents</h1>
+    <fieldset><legend>Quand la réponse est fausse</legend>
+      ${radio('un', "L'escargot recule d'une case")}${radio('depart', 'Il retourne au départ')}${radio('reste', 'Il reste sur sa case')}</fieldset>
+    <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset>
+    <section><h2>Réussite par notion</h2>
+      ${lignes ? `<table><tr><th>Notion</th><th>10 dernières réponses</th></tr>${lignes}</table>` : '<p>Le bilan apparaîtra ici après la première partie.</p>'}
+      <p class="note">« Acquis » veut dire au moins 4 réponses justes sur 5. Le bilan reste sur cet appareil.</p>
+      ${lignes ? '<button class="lien" id="raz">Effacer le bilan</button>' : ''}</section></div>`;
+  $$('[name=regle]').forEach(r => r.onchange = () => { etat.regle = r.value; sauver(); });
+  $('#cVoix').onchange = e => { etat.voix = e.target.checked; sauver(); };
+  const raz = $('#raz');
+  if (raz) raz.onclick = () => {
+    if (!raz.dataset.sur) { raz.dataset.sur = 1; raz.textContent = 'Toucher encore pour tout effacer'; return; }
+    etat.bilan = {}; sauver(); reglages();
+  };
+}
+function entete(dedans) {
+  $('#bRetour').hidden = !dedans;
+  const cle = location.hash.slice(1).split('/')[0] || 'maths';
+  $('#onglets').innerHTML = Object.entries(ONGLETS).map(([k, o]) => `<button data-k="${k}"${k === cle ? ' aria-current="page"' : ''}>${o.nom}</button>`).join('');
+  $$('#onglets button').forEach(b => b.onclick = () => { if (location.hash === '#' + b.dataset.k) aller(); else location.hash = b.dataset.k; });
+}
+function aller() {
+  taire(); jeu = null; scrollTo(0, 0);
+  const [cle, niveau] = location.hash.slice(1).split('/');
+  if (cle === 'reglages') { entete(true); return reglages(); }
+  if (cle === 'maths' && NIVEAUX[niveau]) return demarrer(+niveau);
+  entete(false);
+  (ONGLETS[cle] || ONGLETS.maths).page();
+}
+$('#bRetour').onclick = () => { location.hash = 'maths'; };
+$('#bReglages').onclick = () => { location.hash = 'reglages'; };
+addEventListener('hashchange', aller);
+addEventListener('pagehide', taire);
+aller();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
