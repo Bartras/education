@@ -42,42 +42,52 @@ nav button[aria-current=page]{background:var(--pre);color:var(--encre)}
 main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 
 /* Accueil */
-.accueil{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
-.accueil .affiche{width:min(100%,520px)}
-.niveaux{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,560px)}
-.niveau{background:var(--papier);border:4px solid var(--sapin);border-radius:20px;padding:14px 6px 12px;
-  display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 var(--sapin)}
+.accueil{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.accueil .affiche{width:min(100%,420px)}
+.accueil h2{font-size:1.5rem}
+.niveaux{display:grid;gap:14px;width:min(100%,520px)}
+.niveau{background:var(--papier);border:4px solid var(--sapin);border-radius:22px;padding:10px 18px;min-height:88px;
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;text-align:left;box-shadow:0 5px 0 var(--sapin)}
 .niveau:active,.gros:active,.choix button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sapin)}
-.niveau b{font-size:2.75rem;line-height:1;color:var(--nombre)}
+.niveau b{font-size:1.625rem;line-height:1.2}
+.niveau small{font-size:1.0625rem;color:#3d5247;grid-column:1}
+.niveau .force{grid-column:2;grid-row:1/3;display:flex}
+.niveau .force svg{width:34px;height:27px;margin-left:-4px}
+.niveau.dernier{background:var(--bave)}
 .salades{display:flex;align-items:center;gap:8px;font-weight:700}
 .salades svg{width:36px;height:36px}
 
 /* Jeu */
-#jeu{display:grid;gap:12px;align-items:start}
-.piste{width:100%;max-height:34dvh}
-.carte{background:var(--papier);border:4px solid var(--sapin);border-radius:24px;padding:14px;
-  display:flex;flex-direction:column;gap:14px;min-height:340px}
+#jeu{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 56px - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.piste{width:100%;max-height:21dvh}
+.carte{background:var(--papier);border:4px solid var(--sapin);border-radius:24px;padding:14px;flex:1;
+  display:flex;flex-direction:column;gap:14px}
 .consigne{display:flex;align-items:center;gap:12px}
-.consigne h2{flex:1;font-size:1.375rem}
-.voix{background:var(--miel);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none}
-.voix svg{width:32px;height:32px}
-.scene{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;min-height:112px}
-.tas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:290px}
-.tas.t2{max-width:136px}
-.o{position:relative;width:48px;height:48px;flex:none}
+.consigne h2{flex:1;font-size:1.5rem}
+.sec{white-space:nowrap}
+.nb{color:var(--nombre);font-size:1.5em;line-height:1}
+.voix{background:var(--miel);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;flex:none}
+.voix svg{width:38px;height:38px}
+.scene{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;min-height:100px}
+.tas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:330px}
+.tas.t2{max-width:124px}
+.tas.dix{display:grid;grid-template-columns:repeat(10,1fr);gap:8px 2px;width:100%;max-width:440px}
+.tas.dix .o{width:100%;height:auto;aspect-ratio:1}
+.paire .tas.t2{max-width:none}
+.o{position:relative;width:52px;height:52px;flex:none}
 .o svg{width:100%;height:100%}
-.petit .o{width:30px;height:30px}
-.petit{gap:5px;max-width:104px}
-.o.vide::before{content:"";position:absolute;inset:4px;border:3px dashed var(--doux);border-radius:50%}
-.o.vu::after{content:attr(data-n);position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;
-  background:var(--nombre);color:#fff;font-weight:700;font-size:1rem;line-height:24px;text-align:center}
-.petit .o.vu::after{min-width:18px;height:18px;line-height:18px;font-size:.8rem;right:-4px;bottom:-4px}
+.serre .o{width:38px;height:38px}
+.petit{gap:6px;max-width:none}
+.petit .o{width:36px;height:36px}
+.o.vide::before{content:"";position:absolute;inset:3px;border:3px dashed var(--doux);border-radius:50%}
+.o.vu::after{content:attr(data-n);position:absolute;right:-5px;bottom:-5px;min-width:24px;height:24px;border-radius:12px;padding:0 4px;
+  background:var(--nombre);color:#fff;font-weight:700;font-size:1rem;line-height:24px;text-align:center;z-index:1}
+.petit .o.vu::after,.dix .o.vu::after{min-width:20px;height:20px;line-height:20px;font-size:.85rem;padding:0 3px}
 .op{font-size:2.5rem;font-weight:700;color:var(--tomate);line-height:1}
 .petite-op{font-size:1.75rem}
-.choix .somme{flex-direction:column;flex-wrap:nowrap}
-.suite{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.suite span{width:62px;height:72px;border:4px solid var(--miel);border-radius:12px;display:grid;place-items:center;
-  font-size:2.25rem;font-weight:700;line-height:1;color:var(--nombre);background:#fff}
+.suite{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.suite span{width:72px;height:84px;border:4px solid var(--miel);border-radius:12px;display:grid;place-items:center;
+  font-size:2.5rem;font-weight:700;line-height:1;color:var(--nombre);background:#fff}
 .suite .trou{border-style:dashed;color:var(--doux)}
 .suite .juste{background:var(--miel);color:var(--encre)}
 .de{width:96px;height:96px}
@@ -87,43 +97,56 @@ main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px;padding-botto
 .pot svg{width:100%;height:100%}
 .pot.leve>svg{display:none}
 .pot.leve{width:auto;height:auto}
-.panier{border:4px solid #8a5a2b;border-top-style:dashed;border-radius:12px 12px 32px 32px;background:#f3dfb8;
-  min-height:116px;width:100%;max-width:320px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center}
-.reserve{min-height:106px;max-width:320px}
 button.o{padding:0}
+.panier{border:4px solid #8a5a2b;border-top-style:dashed;border-radius:12px 12px 32px 32px;background:#f3dfb8;
+  min-height:124px;width:100%;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center}
+.reserve{min-height:116px;max-width:none}
+.donner .reserve .o{width:58px;height:58px}
+.donner .panier .o{width:46px;height:46px}
+.donner.serre .reserve .o{width:50px;height:50px}
+.donner.serre .panier .o{width:38px;height:38px}
 .choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
-.choix button{background:#fff;border:4px solid var(--sapin);border-radius:20px;min-height:84px;padding:10px 4px;
-  display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;box-shadow:0 5px 0 var(--sapin);position:relative}
-.choix .n{font-size:3rem;font-weight:700;line-height:1;color:var(--nombre)}
+.choix button{background:#fff;border:4px solid var(--sapin);border-radius:22px;min-height:clamp(110px,19dvh,190px);padding:10px 4px;
+  display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;box-shadow:0 5px 0 var(--sapin);position:relative}
+.choix.rangs{align-content:stretch;grid-auto-flow:row;grid-auto-columns:auto;flex:3}
+.choix.rangs button{min-height:92px;padding:10px;flex-wrap:nowrap;gap:12px}
+.choix:not(.rangs) button{max-height:300px}
+.choix{align-content:center}
+.choix .n{font-size:clamp(3.75rem,18vw,5.5rem);font-weight:700;line-height:1;color:var(--nombre)}
+.choix .long{font-size:clamp(3.25rem,14vw,5rem)}
 .choix .oui{background:var(--bave)}
 .choix .non{opacity:.55}
-.choix .oui::before,.choix .non::before{position:absolute;top:-14px;left:50%;margin-left:-16px;width:32px;height:32px;border-radius:50%;
-  color:#fff;font-weight:700;line-height:32px;font-size:1.25rem}
+.choix .oui::before,.choix .non::before{position:absolute;top:-14px;left:50%;margin-left:-18px;width:36px;height:36px;border-radius:50%;
+  color:#fff;font-weight:700;line-height:36px;font-size:1.35rem;z-index:2}
+.choix.rangs .oui::before,.choix.rangs .non::before{top:50%;margin-top:-18px;left:-2px;margin-left:-10px}
 .choix .oui::before{content:"✓";background:#2d7a3e}
 .choix .non::before{content:"✕";background:var(--tomate)}
-.gros{background:var(--miel);border:4px solid var(--sapin);border-radius:20px;min-height:64px;padding:8px 28px;font-weight:700;
-  font-size:1.375rem;box-shadow:0 5px 0 var(--sapin);align-self:center}
+.gros{background:var(--miel);border:4px solid var(--sapin);border-radius:20px;min-height:80px;padding:8px 32px;font-weight:700;
+  width:100%;max-width:420px;font-size:1.625rem;box-shadow:0 5px 0 var(--sapin);align-self:center}
 .gros:disabled{opacity:.45;cursor:default}
 .saute{animation:saute .5s ease-out}
 @keyframes saute{40%{transform:translateY(-10px) scale(1.12)}}
 .fin{align-items:center;justify-content:center;text-align:center}
 .fin svg{width:min(70%,240px)}
 
-@media (min-width:760px) and (orientation:landscape){
-  #jeu{grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100dvh - 96px)}
-  .piste{max-height:none}
+@media (min-width:600px) and (orientation:landscape){
+  #jeu{display:grid;grid-template-columns:2fr 3fr;align-items:center;min-height:calc(100dvh - 90px)}
+  .piste{max-height:none}.carte{min-height:min(560px,calc(100dvh - 100px))}
+  .choix button{min-height:clamp(96px,22dvh,190px)}
+  .accueil{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;align-items:center}
+  .accueil h1,.accueil .salades,.accueil>p{grid-column:1/-1;justify-self:center}
 }
-@media (max-width:380px){.consigne h2{font-size:1.2rem}.o{width:42px;height:42px}.choix .n{font-size:2.5rem}main{padding:10px}}
-
-@media (max-height:700px) and (orientation:portrait){
-  .piste{max-height:26dvh}.carte{padding:10px;gap:10px;min-height:0}#jeu{gap:10px}main{padding:8px 10px}
-  .panier{min-height:80px;padding:6px}.reserve{gap:6px}.reserve,.panier{max-width:none}.scene{gap:8px}
-}
-@media (min-width:760px){
-  .o{width:64px;height:64px}.petit .o{width:40px;height:40px}.petit{max-width:136px}
-  .tas{max-width:380px}.tas.t2{max-width:150px}.panier,.reserve{max-width:400px}.panier{min-height:156px}
-  .consigne h2{font-size:1.75rem}.choix button{min-height:112px}.choix .n{font-size:4rem}
-  .suite span{width:80px;height:92px;font-size:3rem}.de{width:128px;height:128px}.pot{width:140px;height:130px}
+@media (max-width:380px),(max-height:700px){.accueil .affiche{display:none}.niveau{min-height:80px}.consigne h2{font-size:1.25rem}.voix{width:56px;height:56px}.carte{padding:10px;gap:10px}
+  .o{width:44px;height:44px}.serre .o{width:32px;height:32px}.petit .o{width:30px;height:30px}main{padding:10px}.panier{min-height:96px;padding:6px}
+  .choix.rangs button{min-height:80px}.choix button{min-height:96px}.gros{min-height:68px}.scene{min-height:80px}
+  .donner .reserve .o{width:50px;height:50px}.donner .panier .o{width:36px;height:36px}
+  .donner.serre .reserve .o{width:44px;height:44px}.donner.serre .panier .o{width:32px;height:32px}}
+@media (min-width:760px) and (min-height:600px){
+  .o{width:72px;height:72px}.serre .o{width:54px;height:54px}.petit .o{width:50px;height:50px}
+  .tas{max-width:460px}.tas.t2{max-width:170px}.tas.dix{max-width:560px}.petit{max-width:none}
+  .consigne h2{font-size:1.875rem}.donner .reserve .o{width:76px;height:76px}.donner .panier .o{width:60px;height:60px}
+  .donner.serre .reserve .o{width:62px;height:62px}.donner.serre .panier .o{width:48px;height:48px}
+  .suite span{width:92px;height:104px;font-size:3.25rem}.de{width:128px;height:128px}.pot{width:150px;height:139px}
 }
 
 /* Réglages */
@@ -177,7 +200,8 @@ const alea = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const melange = t => { t = [...t]; for (let i = t.length - 1; i > 0; i--) { const j = alea(0, i); [t[i], t[j]] = [t[j], t[i]]; } return t; };
 const un = t => t[alea(0, t.length - 1)];
 const attendre = ms => new Promise(r => setTimeout(r, ms));
-const typo = s => s.replace(/ ([?!])/g, '\u00a0$1');
+/* Consigne affichée : nombres en grand, pas de coupure avant « ? » ni dans « manque-t-il ». */
+const typo = s => s.replace(/ ([?!])/g, '\u00a0$1').replace(/\S+-t-il/g, '<span class="sec">$&</span>').replace(/\d+/g, '<b class="nb">$&</b>');
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* Le stockage est commun à tous les sites bartras.github.io : clé propre à ce site. */
@@ -220,12 +244,13 @@ function son(notes) {
   } catch {}
 }
 
-/* ---------- Niveaux ---------- */
-/* max : plus grande quantité ; suite : plus grand nombre dans « avant / après » ; choix : réponses proposées */
+/* ---------- Niveaux de maths ---------- */
+/* choix : réponses proposées ; suite : nombres des questions « avant / après » ; les autres sont des quantités [min, max]. */
 const NIVEAUX = {
-  1: {max: 5, suite: 10, choix: 2},
-  2: {max: 8, suite: 20, choix: 3},
-  3: {max: 10, suite: 30, choix: 3},
+  1: {nom: 'Facile', note: "Nombres jusqu'à 5", choix: 2, compte: [2, 5], groupe: [2, 5], total: [3, 5], donner: [2, 5], des: 1, suite: [2, 10]},
+  2: {nom: 'Moyen', note: "Nombres jusqu'à 10", choix: 3, compte: [4, 10], groupe: [3, 9], total: [5, 10], donner: [4, 10], des: 2, suite: [3, 20]},
+  3: {nom: 'Difficile', note: "Nombres jusqu'à 20", choix: 3, compte: [10, 20], groupe: [6, 12], total: [8, 14], donner: [8, 12], des: 2, suite: [9, 20], grands: true},
+  4: {nom: 'Champion', note: "Nombres jusqu'à 40", choix: 3, compte: [21, 40], groupe: [9, 14], total: [12, 20], donner: [11, 15], des: 3, suite: [19, 40], grands: true},
 };
 
 /* ---------- Dessins ---------- */
@@ -237,109 +262,122 @@ const nomPluriel = o => OBJETS[o].replace(/^d['e] ?/, '');
 const objets = k => melange(Object.keys(OBJETS)).slice(0, k);
 const dessin = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const pose = () => `transform:translate(${alea(-4, 4)}px,${alea(-4, 4)}px) rotate(${alea(-12, 12)}deg)`;
-const tas = (o, n, cls = '') => `<div class="tas ${cls}">${Array.from({length: n}, () => `<span class="o" style="${pose()}">${dessin(o)}</span>`).join('')}</div>`;
+const tas = (o, n, cls = '') => `<div class="tas ${cls}${n > 20 && !cls ? 'dix' : ''}">${Array.from({length: n}, () => `<span class="o"${n > 20 ? '' : ` style="${pose()}"`}>${dessin(o)}</span>`).join('')}</div>`;
 const vides = n => Array.from({length: n}, () => '<span class="o vide"></span>').join('');
 const POINTS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
 const de = n => `<svg class="de" viewBox="0 0 96 96" role="img" aria-label="Dé"><rect x="3" y="3" width="90" height="90" rx="18" fill="#fff" stroke="#1f4d3a" stroke-width="5"/>${
   POINTS[n].map(p => `<circle cx="${24 + (p - 1) % 3 * 24}" cy="${24 + Math.floor((p - 1) / 3) * 24}" r="9"/>`).join('')}</svg>`;
 
 /* ---------- Questions ---------- */
-const chiffre = (n, ok) => ({html: `<span class="n">${n}</span>`, ok, nom: String(n)});
+const chiffre = (n, ok) => ({html: `<span class="n${n > 9 ? ' long' : ''}">${n}</span>`, ok, nom: String(n)});
 /* La bonne réponse et ses voisins les plus proches, dans le désordre. */
 function chiffres(bon, k, exclus = []) {
-  const autres = [bon - 1, bon + 1, bon - 2, bon + 2, bon + 3].filter(x => x > 0 && !exclus.includes(x));
-  const proches = melange(autres.slice(0, 2)), loin = autres.slice(2);
+  const autres = [bon - 1, bon + 1, bon - 2, bon + 2, bon + 3, ...(bon > 12 ? [bon - 10, bon + 10] : [])].filter(x => x > 0 && !exclus.includes(x));
+  const proches = melange(autres.slice(0, 2)), loin = melange(autres.slice(2));
   return melange([bon, ...[...proches, ...loin].slice(0, k - 1)]).map(n => chiffre(n, n === bon));
 }
 const coupe = (total, min = 1) => { const a = alea(min, total - min); return [a, total - a]; };
 
 /* Chaque type renvoie : texte (affiché et lu), scene, choix, et corrige(scène, bonBouton)
    qui prépare la correction et donne les éléments à compter et la phrase de fin. */
-const TYPES = {
+const MATHS = {
   compter: {nom: 'Compter une collection', rang: 1, icone: g => g('etoile'), cree(N) {
-    const [o] = objets(1), n = alea(2, N.max);
-    return {texte: `Combien y a-t-il ${OBJETS[o]} ?`, scene: tas(o, n), choix: chiffres(n, N.choix),
-      corrige: s => ({liste: $$('.o', s), phrase: `Il y en a ${n}.`})};
+    const [o] = objets(1), n = alea(...N.compte);
+    return {texte: `Combien y a-t-il ${OBJETS[o]} ?`, scene: tas(o, n), serre: n > 10, choix: chiffres(n, N.choix),
+      corrige: s => ({liste: parDizaines($$('.o', s)), phrase: `Il y en a ${n}.`})};
   }},
   de: {nom: 'Lire un dé', rang: 1, icone: (g, t) => t('⚄'), cree(N) {
-    if (N.max === 5) {
+    if (N.des === 1) {
       const n = alea(1, 6);
-      return {texte: 'Combien de points sur le dé ?', scene: de(n), choix: chiffres(n, N.choix),
-        corrige: s => ({liste: $$('circle', s), phrase: `Il y a ${n} point${n > 1 ? 's' : ''}.`})};
+      return {texte: 'Combien de points sur le dé ?', scene: de(n), choix: chiffres(n, N.choix), corrige: s => ({liste: $$('circle', s), phrase: `Il y en a ${n}.`})};
     }
-    const total = alea(4, N.max), a = alea(Math.max(1, total - 6), Math.min(6, total - 1));
-    return {texte: 'Combien de points en tout ?', scene: de(a) + de(total - a), choix: chiffres(total, N.choix),
-      corrige: s => ({liste: $$('circle', s), phrase: `Il y a ${total} points en tout.`})};
+    const ds = Array.from({length: N.des}, () => alea(N.grands ? 3 : 1, 6)), total = ds.reduce((a, b) => a + b);
+    return {texte: 'Combien de points en tout ?', scene: ds.map(de).join(''), choix: chiffres(total, N.choix),
+      corrige: s => ({liste: $$('circle', s), phrase: `Il y en a ${total}.`})};
   }},
   groupe: {nom: 'Trouver le bon groupe', rang: 1, icone: (g, t) => t('4 ?'), cree(N) {
-    const n = alea(2, N.max), os = objets(N.choix);
-    const choix = chiffres(n, N.choix).map((c, i) => ({html: tas(os[i], +c.nom, 'petit'), ok: c.ok, nom: `${c.nom} ${nomPluriel(os[i])}`}));
-    return {texte: `Touche le groupe de ${n}.`, scene: `<div class="suite"><span>${n}</span></div>`, choix,
-      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Voilà le groupe de ${n}.`})};
+    const n = alea(...N.groupe), os = objets(N.choix);
+    return {texte: `Touche le groupe de ${n}.`, scene: '', rangs: true,
+      choix: chiffres(n, N.choix).map((c, i) => ({html: tas(os[i], +c.nom, 'petit'), ok: c.ok, nom: `${c.nom} ${nomPluriel(os[i])}`})),
+      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Il y en a ${n}.`})};
   }},
   comparer: {nom: 'Comparer', rang: 1, icone: (g, t) => t('< >'), cree(N) {
-    const plus = Math.random() < .5, ecart = N.max === 5 ? 2 : 1, os = objets(N.choix);
-    let ns; do { ns = Array.from({length: N.choix}, () => alea(1, N.max)); ns.sort((a, b) => a - b); }
-    while (ns.some((x, i) => i && x - ns[i - 1] < ecart));
+    const plus = Math.random() < .5, [a, z] = N.grands ? N.suite : [1, N.groupe[1]], ecart = N.des === 1 ? 2 : 1;
+    let ns; do { ns = Array.from({length: N.choix}, () => alea(a, z)).sort((x, y) => x - y); } while (ns.some((x, i) => i && x - ns[i - 1] < ecart));
     const bon = plus ? ns.at(-1) : ns[0];
-    return {texte: `Où y en a-t-il le ${plus ? 'plus' : 'moins'} ?`, scene: '',
+    if (N.grands) return {texte: `Touche le nombre le plus ${plus ? 'grand' : 'petit'}.`, scene: '', choix: melange(ns).map(n => chiffre(n, n === bon)),
+      corrige: () => ({liste: [], phrase: `Le plus ${plus ? 'grand' : 'petit'}, c'est ${bon}.`})};
+    const os = objets(N.choix);
+    return {texte: `Où y en a-t-il le ${plus ? 'plus' : 'moins'} ?`, scene: '', rangs: true,
       choix: melange(ns).map((n, i) => ({html: tas(os[i], n, 'petit'), ok: n === bon, nom: `${n} ${nomPluriel(os[i])}`})),
-      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Ici il y en a ${bon}. C'est le ${plus ? 'plus' : 'moins'}.`})};
+      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Il y en a ${bon}.`})};
   }},
   avant: {nom: "Le nombre d'avant", rang: 2, icone: (g, t) => t('? 5'), cree(N) {
-    const n = alea(3, N.suite);
+    const n = Math.max(3, alea(...N.suite));
     return {texte: `Quel nombre vient juste avant ${n} ?`, scene: `<div class="suite"><span class="trou">?</span><span>${n}</span></div>`,
-      choix: chiffres(n - 1, N.choix, [n]).map(c => c), corrige: s => bande(s, n - 1, `Juste avant ${n}, c'est ${n - 1}.`)};
+      choix: chiffres(n - 1, N.choix, [n]), corrige: s => bande(s, n - 1, `Juste avant ${n}, c'est ${n - 1}.`)};
   }},
   apres: {nom: "Le nombre d'après", rang: 2, icone: (g, t) => t('5 ?'), cree(N) {
-    const n = alea(2, N.suite - 1);
+    const n = alea(N.suite[0], N.suite[1] - 1);
     return {texte: `Quel nombre vient juste après ${n} ?`, scene: `<div class="suite"><span>${n}</span><span class="trou">?</span></div>`,
       choix: chiffres(n + 1, N.choix, [n]), corrige: s => bande(s, n + 1, `Juste après ${n}, c'est ${n + 1}.`)};
   }},
+  trou: {nom: 'Le nombre qui manque', rang: 2, icone: (g, t) => t('1 ? 3'), cree(N) {
+    /* Au niveau Champion, on compte aussi de 2 en 2, de 5 en 5 et de 10 en 10. */
+    const pas = N.des === 3 ? un([1, 2, 5, 10]) : 1, a = pas > 1 ? pas * alea(1, 40 / pas - 3 || 1) : alea(Math.max(1, N.suite[0] - 1), N.suite[1] - 3), i = alea(1, 2);
+    const ns = [0, 1, 2, 3].map(k => a + k * pas), carte = cache => `<div class="suite">${ns.map((n, k) => k !== i ? `<span>${n}</span>` : cache ? '<span class="trou">?</span>' : `<span class="juste">${n}</span>`).join('')}</div>`;
+    return {texte: 'Quel nombre manque ?', scene: carte(true), choix: chiffres(ns[i], N.choix, ns.filter((_, k) => k !== i)),
+      corrige: s => { s.innerHTML = carte(); return {liste: $$('span', s), noms: ns, phrase: `Il manquait ${ns[i]}.`}; }};
+  }},
   donner: {nom: 'Donner une quantité', rang: 2, icone: g => g('pomme'), cree(N) {
-    const [o] = objets(1), n = alea(2, N.max);
-    return {texte: `Mets ${n} ${nomPluriel(o)} dans le panier.`, panier: n, choix: [],
+    const [o] = objets(1), n = alea(...N.donner);
+    return {texte: `Mets ${n} ${nomPluriel(o)} dans le panier.`, panier: n, choix: [], cls: 'donner', serre: n > 8,
       scene: `<div class="panier" aria-label="Panier"></div><div class="tas reserve">${
-        Array.from({length: N.max + 2}, () => `<button class="o" aria-label="${o}">${dessin(o)}</button>`).join('')}</div>`,
+        Array.from({length: n + alea(2, 3)}, () => `<button class="o" aria-label="${o}">${dessin(o)}</button>`).join('')}</div>`,
       corrige: s => {
         const p = $('.panier', s), r = $('.reserve', s);
         while (p.children.length > n) r.append(p.lastChild);
         while (p.children.length < n) p.append(r.firstChild);
-        return {liste: [...p.children], phrase: `Voilà ${n} ${nomPluriel(o)}.`};
+        return {liste: [...p.children], phrase: `Il y en a ${n}.`};
       }};
   }},
   manque: {nom: 'Compléter', rang: 3, icone: g => g('vide'), cree(N) {
-    const total = alea(3, N.max), a = alea(Math.max(1, total - 5), total - 1), m = total - a, [o] = objets(1);
-    /* Au niveau 1, les places vides restent visibles pour aider. */
-    return {texte: `Combien en manque-t-il pour faire ${total} ?`, scene: tas(o, a).replace(/<\/div>$/, (N.max === 5 ? vides(m) : '') + '</div>'),
+    const total = N.des === 3 ? 20 : N.grands ? 10 : alea(...N.total), a = alea(Math.max(1, total - 7), total - 1), m = total - a, [o] = objets(1), aide = N.des === 1;
+    /* Au niveau Facile, les places vides restent visibles pour aider. */
+    return {texte: `Combien en manque-t-il pour faire ${total} ?`, serre: total > 10, scene: tas(o, a).replace(/<\/div>$/, (aide ? vides(m) : '') + '</div>'),
       choix: chiffres(m, N.choix), corrige: s => {
-        if (N.max !== 5) $('.tas', s).insertAdjacentHTML('beforeend', vides(m));
+        if (!aide) $('.tas', s).insertAdjacentHTML('beforeend', vides(m));
         return {liste: $$('.vide', s), phrase: `${a} et ${m}, ça fait ${total}. Il en manque ${m}.`};
       }};
   }},
   plus: {nom: 'Ajouter', rang: 3, icone: (g, t) => t('+'), cree(N) {
-    const total = alea(3, N.max), [a, b] = coupe(total), [x, y] = objets(2);
-    return {texte: 'Combien y en a-t-il en tout ?', scene: `${tas(x, a, 't2')}<span class="op">+</span>${tas(y, b, 't2')}`, choix: chiffres(total, N.choix),
+    const total = alea(...N.total), [a, b] = coupe(total, total > 10 ? total - 10 : 1), [x, y] = objets(2);
+    return {texte: 'Combien y en a-t-il en tout ?', serre: total > 8, scene: `${tas(x, a, 't2')}<span class="op">+</span>${tas(y, b, 't2')}`, choix: chiffres(total, N.choix),
       corrige: s => ({liste: $$('.o', s), phrase: `${a} et ${b}, ça fait ${total}.`})};
   }},
   addition: {nom: "Trouver l'addition", rang: 3, icone: (g, t) => t('+ ?'), cree(N) {
-    const total = alea(3, N.max), [x, y] = objets(2);
-    const choix = chiffres(total, N.choix, [1]).map(c => {
-      const [a, b] = coupe(+c.nom);
-      return {ok: c.ok, cls: 'somme', nom: `${a} plus ${b}`, html: `${tas(x, a, 'petit')}<span class="op petite-op">+</span>${tas(y, b, 'petit')}`};
-    });
-    return {texte: `Où y en a-t-il ${total} en tout ?`, scene: `<div class="suite"><span>${total}</span></div>`, choix,
-      corrige: (s, b) => ({liste: $$('.o', b), phrase: `Ici, ça fait ${total}.`})};
+    const total = alea(N.total[0], Math.min(12, N.total[1])), [x, y] = objets(2);
+    return {texte: `Où y en a-t-il ${total} en tout ?`, scene: '', rangs: true,
+      choix: chiffres(total, N.choix, [1]).map(c => {
+        const [a, b] = coupe(+c.nom);
+        return {ok: c.ok, nom: `${a} plus ${b}`, html: `${tas(x, a, 'petit')}<span class="op petite-op">+</span>${tas(y, b, 'petit')}`};
+      }), corrige: (s, b) => ({liste: $$('.o', b), phrase: `Il y en a ${total}.`})};
   }},
   cache: {nom: 'Trouver la partie cachée', rang: 3, icone: g => g('pot'), cree(N) {
-    const total = alea(3, N.max), c = alea(1, Math.min(5, total - 1)), v = total - c, [o] = objets(1);
-    return {texte: `Il y a ${total} ${nomPluriel(o)}. Combien sont sous le pot ?`, scene: `${tas(o, v, 't2')}<div class="pot">${dessin('pot')}</div>`,
+    const total = alea(...N.total), bas = Math.max(1, total - 10), c = alea(bas, Math.max(bas, Math.min(N.des === 3 ? 9 : 5, total - 1))), v = total - c, [o] = objets(1);
+    return {texte: `Il y a ${total} ${nomPluriel(o)}. Combien sont sous le pot ?`, serre: total > 8, scene: `${tas(o, v, 't2')}<div class="pot">${dessin('pot')}</div>`,
       choix: chiffres(c, N.choix), corrige: s => {
         const p = $('.pot', s); p.classList.add('leve'); p.insertAdjacentHTML('beforeend', tas(o, c, 't2'));
         return {liste: $$('.o', p), phrase: `${v} et ${c}, ça fait ${total}. Il y en avait ${c} sous le pot.`};
       }};
   }},
 };
+/* Au-delà de 20, on compte les rangées de dix puis les objets restants. */
+function parDizaines(os) {
+  if (os.length <= 20) return os;
+  const d = Math.floor(os.length / 10) * 10;
+  return os.filter((o, i) => { o.dataset.n = i + 1; return i >= d || i % 10 === 9; });
+}
 function bande(s, bon, phrase) {
   const debut = Math.max(1, bon - 2);
   s.innerHTML = `<div class="suite">${Array.from({length: 4}, (_, i) => `<span${debut + i === bon ? ' class="juste"' : ''}>${debut + i}</span>`).join('')}</div>`;
@@ -348,8 +386,13 @@ function bande(s, bon, phrase) {
 
 /* ---------- Piste ---------- */
 const CASES = 12;
-const CHEMIN = 'M52 50H330A50 50 0 0 1 330 150H92A50 50 0 0 0 92 250H338';
-function dessinePiste(types) {
+/* Trois rangées en paysage, deux en portrait pour laisser la place aux boutons. */
+const PISTES = {
+  haute: {d: 'M52 50H330A50 50 0 0 1 330 150H92A50 50 0 0 0 92 250H338', vb: '0 0 430 300', salade: [342, 206]},
+  basse: {d: 'M18 46H424A50 50 0 0 1 424 146H102', vb: '0 0 520 192', salade: [14, 104]},
+};
+function dessinePiste(types, forme = 'haute') {
+  const {d: CHEMIN, vb, salade} = PISTES[forme];
   const NS = 'http://www.w3.org/2000/svg', p = document.createElementNS(NS, 'path');
   p.setAttribute('d', CHEMIN);
   const L = p.getTotalLength(), pas = L / CASES;
@@ -366,13 +409,13 @@ function dessinePiste(types) {
       : `<text x="${c.x}" y="${c.y + 9}" text-anchor="middle">${s}</text>`;
     icones += TYPES[types[i]].icone(g, t);
   }
-  return {L, pas, svg: `<svg class="piste" viewBox="0 0 430 300" role="img" aria-label="La piste de l'escargot">
+  return {L, pas, svg: `<svg class="piste" viewBox="${vb}" role="img" aria-label="La piste de l'escargot">
     <path d="${CHEMIN}" fill="none" stroke="#1f4d3a" stroke-width="80"/>
     <path d="${CHEMIN}" fill="none" stroke="#fffdf4" stroke-width="72"/>
     <path class="bave" d="${CHEMIN}" fill="none" stroke="#dff0a8" stroke-width="72" stroke-dasharray="0 ${L + 10}"/>
     <g stroke="#1f4d3a" stroke-width="4">${traits}</g>
     <g font-family="Andika,sans-serif" font-weight="700" font-size="25" fill="#2b4ea2">${icones}</g>
-    <use href="#salade" x="342" y="206" width="84" height="84"/>
+    <use href="#salade" x="${salade[0]}" y="${salade[1]}" width="84" height="84"/>
     <g class="pion"><use href="#escargot" x="-35" y="-34" width="70" height="56"/></g></svg>`};
 }
 function placer(d) {
@@ -395,14 +438,16 @@ function glisser(vers) {
 let jeu = null;
 const centre = i => (i + .5) * jeu.pas;
 
-function tirerCases() {
-  const rang = r => melange(Object.keys(TYPES).filter(k => TYPES[k].rang === r));
-  /* 11 types pour 12 cases : du plus simple au plus difficile, avec une révision au milieu. */
-  return [...rang(1), ...rang(2), rang(1)[0], ...rang(3)];
+function tirerCases(types) {
+  /* Du plus simple au plus difficile, complété à 12 cases par des révisions. */
+  const cles = Object.keys(types), rang = r => melange(cles.filter(k => types[k].rang === r));
+  const base = [...rang(1), ...rang(2)], plus = melange(base).slice(0, CASES - cles.length);
+  return [...base, ...plus.filter(k => k !== base.at(-1)), ...plus.filter(k => k === base.at(-1)), ...rang(3)];
 }
-function demarrer(niveau) {
-  const types = tirerCases(), p = dessinePiste(types);
-  jeu = {niveau, types, pos: 0, d: 0, L: p.L, pas: p.pas, tour: 0};
+function demarrer(nom, niveau) {
+  const {types: T, niveaux} = JEUX[nom], types = tirerCases(T), p = dessinePiste(types, matchMedia('(orientation:landscape)').matches ? 'haute' : 'basse');
+  jeu = {nom, niveau, N: niveaux[niveau], types, pos: 0, d: 0, L: p.L, pas: p.pas, tour: 0};
+  (etat.niveau ||= {})[nom] = niveau; sauver();
   $('#vue').innerHTML = `<div id="jeu">${p.svg}<section class="carte" aria-live="polite"></section></div>`;
   jeu.d = centre(0); placer(jeu.d);
   entete(true);
@@ -410,15 +455,15 @@ function demarrer(niveau) {
 }
 function poser() {
   const moi = jeu, type = moi.types[moi.pos];
-  let q, sig; do { q = TYPES[type].cree(NIVEAUX[moi.niveau]); sig = type + q.texte + q.scene.replace(/ style="[^"]*"/g, ''); } while (sig === moi.derniere && ++moi.tour % 8);
+  let q, sig; do { q = TYPES[type].cree(moi.N); sig = type + q.texte + q.scene.replace(/ style="[^"]*"/g, ''); } while (sig === moi.derniere && ++moi.tour % 8);
   moi.derniere = sig;
   moi.q = q; moi.fini = false;
   const c = $('.carte');
   c.className = 'carte';
   c.innerHTML = `<div class="consigne"><button class="voix" aria-label="Écouter la consigne">${dessin('i-son')}</button><h2>${typo(q.texte)}</h2></div>
-    ${q.scene ? `<div class="scene">${q.scene}</div>` : ''}
+    ${q.scene ? `<div class="scene ${q.cls || ''}${q.serre ? ' serre' : ''}">${q.scene}</div>` : ''}
     ${q.panier ? '<button class="gros" id="valider" disabled>J\'ai fini</button>'
-      : `<div class="choix"${q.scene ? '' : ' style="flex:1"'}>${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>`}`;
+      : `<div class="choix${q.rangs ? ' rangs' : ''}"${q.scene ? '' : ' style="flex:1"'}>${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>`}`;
   $('.voix').onclick = () => { if (!moi.fini) dire(q.texte); };
   $$('.choix button').forEach(b => b.onclick = () => repondre(q.choix[b.dataset.i].ok, b));
   if (q.panier) {
@@ -470,13 +515,13 @@ async function repondre(ok, bouton) {
   await dire('Presque ! On regarde ensemble.');
   if (!actif()) return;
   bon?.classList.add('oui');
-  const {liste, phrase} = q.corrige($('.scene') || $('.carte'), bon);
+  const {liste, noms, phrase} = q.corrige($('.scene') || $('.carte'), bon);
   for (const [i, e] of liste.entries()) {
-    e.dataset.n = i + 1; e.classList.add('vu');
-    await Promise.all([dire(String(i + 1)), attendre(450)]);
+    const n = noms ? noms[i] : e.dataset.n || (e.dataset.n = i + 1); e.classList.add('vu');
+    await Promise.all([dire(String(n)), attendre(450)]);
     if (!actif()) return;
   }
-  $('.consigne h2').textContent = typo(phrase);
+  $('.consigne h2').innerHTML = typo(phrase);
   dire(phrase);
 }
 async function gagner() {
@@ -489,21 +534,26 @@ async function gagner() {
   c.className = 'carte fin';
   c.innerHTML = `<svg viewBox="0 0 170 90" aria-hidden="true"><use href="#salade" x="84" y="4" width="84" height="84"/><use href="#escargot" x="4" y="18" width="88" height="70"/></svg>
     <h1>Gagné !</h1><p>L'escargot a mangé sa salade.</p><button class="gros">Rejouer</button>`;
-  $('.gros').onclick = () => demarrer(moi.niveau);
+  $('.carte .gros').onclick = () => demarrer(moi.nom, moi.niveau);
   dire("Gagné ! L'escargot a mangé sa salade.");
 }
 
 /* ---------- Pages ---------- */
+const JEUX = {
+  maths: {nom: 'Maths', titre: "La piste de l'escargot", types: MATHS, niveaux: NIVEAUX},
+};
+const TYPES = Object.assign({}, ...Object.values(JEUX).map(j => j.types));
+function menu(nom) {
+  const J = JEUX[nom], p = dessinePiste(tirerCases(J.types), 'basse');
+  $('#vue').innerHTML = `<div class="accueil"><h1>${J.titre}</h1><div class="affiche">${p.svg}</div>
+    <div class="niveaux"><h2>Choisis ton niveau</h2>${Object.entries(J.niveaux).map(([k, n]) =>
+      `<button class="niveau${etat.niveau?.[nom] == k ? ' dernier' : ''}" data-n="${k}"><b>${n.nom}</b><small>${n.note}</small><span class="force" aria-hidden="true">${dessin('escargot').repeat(k)}</span></button>`).join('')}</div>
+    ${etat.salades ? `<p class="salades">${dessin('salade')} ${etat.salades} salade${etat.salades > 1 ? 's' : ''} mangée${etat.salades > 1 ? 's' : ''}</p>` : ''}</div>`;
+  jeu = {L: p.L}; placer(p.pas / 2); jeu = null;
+  $$('.niveau').forEach(b => b.onclick = () => { location.hash = nom + '/' + b.dataset.n; });
+}
 const ONGLETS = {
-  maths: {nom: 'Maths', page() {
-    const p = dessinePiste(['compter', 'groupe', 'de', 'comparer', 'avant', 'donner', 'apres', 'compter', 'manque', 'plus', 'cache', 'addition']);
-    $('#vue').innerHTML = `<div class="accueil"><h1>La piste de l'escargot</h1><div class="affiche">${p.svg}</div>
-      <p>Réponds juste pour emmener l'escargot jusqu'à sa salade.</p>
-      <div class="niveaux">${Object.entries(NIVEAUX).map(([k, n]) => `<button class="niveau" data-n="${k}"><span>Jusqu'à</span><b>${n.max}</b></button>`).join('')}</div>
-      ${etat.salades ? `<p class="salades">${dessin('salade')} ${etat.salades} salade${etat.salades > 1 ? 's' : ''} mangée${etat.salades > 1 ? 's' : ''}</p>` : ''}</div>`;
-    jeu = {L: p.L}; placer(p.pas / 2); jeu = null;
-    $$('.niveau').forEach(b => b.onclick = () => { location.hash = 'maths/' + b.dataset.n; });
-  }},
+  ...Object.fromEntries(Object.entries(JEUX).map(([k, j]) => [k, {nom: j.nom, page: () => menu(k)}])),
   lecture: {nom: 'Lecture', page() {
     $('#vue').innerHTML = `<div class="accueil"><svg style="width:min(60%,240px);aspect-ratio:80/64"><use href="#escargot"/></svg>
       <h1>L'escargot arrive</h1><p>Les jeux de lecture ne sont pas encore prêts.</p></div>`;
@@ -541,11 +591,13 @@ function aller() {
   taire(); jeu = null; scrollTo(0, 0);
   const [cle, niveau] = location.hash.slice(1).split('/');
   if (cle === 'reglages') { entete(true); return reglages(); }
-  if (cle === 'maths' && NIVEAUX[niveau]) return demarrer(+niveau);
+  if (JEUX[cle]?.niveaux[niveau]) return demarrer(cle, +niveau);
   entete(false);
+  if (ONGLETS[cle]) dernierOnglet = cle;
   (ONGLETS[cle] || ONGLETS.maths).page();
 }
-$('#bRetour').onclick = () => { location.hash = 'maths'; };
+let dernierOnglet = 'maths';
+$('#bRetour').onclick = () => { location.hash = dernierOnglet; };
 $('#bReglages').onclick = () => { location.hash = 'reglages'; };
 addEventListener('hashchange', aller);
 addEventListener('pagehide', taire);

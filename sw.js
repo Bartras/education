@@ -1,5 +1,5 @@
 // Augmenter le numéro à chaque modification publiée.
-const PREFIXE = 'escargot-', CACHE = PREFIXE + 'v1';
+const PREFIXE = 'escargot-', CACHE = PREFIXE + 'v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 // `reload` / `no-cache` : on contourne le cache HTTP de GitHub Pages (10 min) pour ne jamais servir une ancienne version.
