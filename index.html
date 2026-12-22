@@ -34,8 +34,8 @@ h2{font-size:1.25rem;line-height:1.3}
 
 header{background:var(--sapin);color:#fff;display:flex;align-items:center;gap:4px;
   padding:env(safe-area-inset-top) 8px 0;min-height:56px}
-nav{display:flex;gap:4px;flex:1;align-self:flex-end}
-nav button{padding:8px 18px;min-height:48px;border-radius:14px 14px 0 0;font-weight:700}
+nav{display:flex;gap:2px;min-width:0;flex:1;align-self:flex-end}
+nav button{padding:8px clamp(6px,2.4vw,18px);min-height:48px;border-radius:14px 14px 0 0;font-weight:700}
 nav button[aria-current=page]{background:var(--pre);color:var(--encre)}
 .rond{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
 .rond svg{width:28px;height:28px}
@@ -43,7 +43,7 @@ main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px;padding-botto
 
 /* Accueil */
 .accueil{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-.accueil .affiche{width:min(100%,420px)}
+.accueil .affiche{width:min(100%,520px)}
 .accueil h2{font-size:1.5rem}
 .niveaux{display:grid;gap:14px;width:min(100%,520px)}
 .niveau{background:var(--papier);border:4px solid var(--sapin);border-radius:22px;padding:10px 18px;min-height:88px;
@@ -57,96 +57,128 @@ main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px;padding-botto
 .salades{display:flex;align-items:center;gap:8px;font-weight:700}
 .salades svg{width:36px;height:36px}
 
-/* Jeu */
-#jeu{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 56px - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-.piste{width:100%;max-height:21dvh}
-.carte{background:var(--papier);border:4px solid var(--sapin);border-radius:24px;padding:14px;flex:1;
-  display:flex;flex-direction:column;gap:14px}
-.consigne{display:flex;align-items:center;gap:12px}
-.consigne h2{flex:1;font-size:1.5rem}
+/* Jeu : la carte occupe tout l'écran, sans défilement. --o est la taille des objets, calculée par ajuster(). */
+#jeu{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 56px - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:440px}
+main:has(#jeu){padding:8px 10px 12px;max-width:1200px}
+.piste{width:100%;max-height:13dvh;flex:none}
+.carte{background:var(--papier);border:4px solid var(--sapin);border-radius:24px;padding:12px;flex:1;min-height:0;
+  display:flex;flex-direction:column;gap:12px}
+.consigne{display:flex;align-items:center;gap:12px;flex:none}
+.consigne h2{flex:1;font-size:clamp(1.25rem,6vw,1.875rem)}
 .sec{white-space:nowrap}
 .nb{color:var(--nombre);font-size:1.5em;line-height:1}
-.voix{background:var(--miel);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;flex:none}
-.voix svg{width:38px;height:38px}
-.scene{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;min-height:100px}
-.tas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:330px}
-.tas.t2{max-width:124px}
-.tas.dix{display:grid;grid-template-columns:repeat(10,1fr);gap:8px 2px;width:100%;max-width:440px}
-.tas.dix .o{width:100%;height:auto;aspect-ratio:1}
-.paire .tas.t2{max-width:none}
-.o{position:relative;width:52px;height:52px;flex:none}
+.voix{background:var(--miel);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.voix svg{width:36px;height:36px}
+.scene{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;align-content:center;gap:calc(var(--o)*.2);flex-wrap:wrap}
+.tas{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--o)*.12);min-width:var(--o)}
+.scene>.tas:only-child{width:100%}
+.tas.t2{flex:0 1 auto}
+.scene:has(.t2){flex-wrap:nowrap}
+.o{position:relative;width:var(--o);height:var(--o);flex:none}
 .o svg{width:100%;height:100%}
-.serre .o{width:38px;height:38px}
-.petit{gap:6px;max-width:none}
-.petit .o{width:36px;height:36px}
-.o.vide::before{content:"";position:absolute;inset:3px;border:3px dashed var(--doux);border-radius:50%}
-.o.vu::after{content:attr(data-n);position:absolute;right:-5px;bottom:-5px;min-width:24px;height:24px;border-radius:12px;padding:0 4px;
-  background:var(--nombre);color:#fff;font-weight:700;font-size:1rem;line-height:24px;text-align:center;z-index:1}
-.petit .o.vu::after,.dix .o.vu::after{min-width:20px;height:20px;line-height:20px;font-size:.85rem;padding:0 3px}
-.op{font-size:2.5rem;font-weight:700;color:var(--tomate);line-height:1}
-.petite-op{font-size:1.75rem}
-.suite{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.suite span{width:72px;height:84px;border:4px solid var(--miel);border-radius:12px;display:grid;place-items:center;
-  font-size:2.5rem;font-weight:700;line-height:1;color:var(--nombre);background:#fff}
+.dizaines{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--o)*.3);width:100%}
+.dizaine{display:grid;grid-template-columns:repeat(5,var(--o));gap:calc(var(--o)*.06)}
+.o.vide::before{content:"";position:absolute;inset:8%;border:3px dashed var(--doux);border-radius:50%}
+.o.vu::after{content:attr(data-n);position:absolute;right:-3px;bottom:-3px;min-width:26px;height:26px;border-radius:13px;padding:0 4px;
+  background:var(--nombre);color:#fff;font-weight:700;font-size:1.05rem;line-height:26px;text-align:center;z-index:1}
+.op{font-size:2.5rem;font-weight:700;color:var(--tomate);line-height:1;flex:none}
+.petite-op{font-size:2rem}
+.suite{display:flex;gap:calc(var(--o)*.1);justify-content:center}
+.suite span{width:var(--o);height:calc(var(--o)*1.2);border:4px solid var(--miel);border-radius:calc(var(--o)*.18);display:grid;place-items:center;
+  font-size:calc(var(--o)*.6);font-weight:700;line-height:1;color:var(--nombre);background:#fff}
 .suite .trou{border-style:dashed;color:var(--doux)}
 .suite .juste{background:var(--miel);color:var(--encre)}
-.de{width:96px;height:96px}
+.suite span.vu{border-color:var(--nombre)}
+.de{width:var(--o);height:var(--o);flex:none}
 .de circle{fill:var(--encre)}
 .de circle.vu{fill:var(--tomate)}
-.pot{width:112px;height:104px;position:relative}
-.pot svg{width:100%;height:100%}
+.pot{width:calc(var(--o)*2);height:calc(var(--o)*1.86);flex:none;min-width:84px;min-height:78px}
+.pot>svg{width:100%;height:100%}
+.pot.leve{width:auto;height:auto;min-width:0;min-height:0;flex:0 1 auto}
 .pot.leve>svg{display:none}
-.pot.leve{width:auto;height:auto}
+.pot.leve .tas{max-width:none}
 button.o{padding:0}
-.panier{border:4px solid #8a5a2b;border-top-style:dashed;border-radius:12px 12px 32px 32px;background:#f3dfb8;
-  min-height:124px;width:100%;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center}
-.reserve{min-height:116px;max-width:none}
-.donner .reserve .o{width:58px;height:58px}
-.donner .panier .o{width:46px;height:46px}
-.donner.serre .reserve .o{width:50px;height:50px}
-.donner.serre .panier .o{width:38px;height:38px}
-.choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
-.choix button{background:#fff;border:4px solid var(--sapin);border-radius:22px;min-height:clamp(110px,19dvh,190px);padding:10px 4px;
-  display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;box-shadow:0 5px 0 var(--sapin);position:relative}
-.choix.rangs{align-content:stretch;grid-auto-flow:row;grid-auto-columns:auto;flex:3}
-.choix.rangs button{min-height:92px;padding:10px;flex-wrap:nowrap;gap:12px}
-.choix:not(.rangs) button{max-height:300px}
-.choix{align-content:center}
-.choix .n{font-size:clamp(3.75rem,18vw,5.5rem);font-weight:700;line-height:1;color:var(--nombre)}
-.choix .long{font-size:clamp(3.25rem,14vw,5rem)}
+.scene.donner{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
+.panier,.reserve{flex:1 1 0;min-height:0;max-width:none;padding:6px;display:flex;flex-wrap:wrap;gap:calc(var(--o)*.12);justify-content:center;align-content:center}
+.panier{border:4px solid #8a5a2b;border-top-style:dashed;border-radius:12px 12px 32px 32px;background:#f3dfb8}
+
+.choix{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:12px;flex:none;height:clamp(104px,20dvh,200px)}
+.choix.seul{margin:auto 0;height:clamp(140px,32dvh,300px)}
+.choix button{background:#fff;border:4px solid var(--sapin);border-radius:22px;min-height:0;min-width:0;padding:6px;
+  display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 0 var(--sapin);position:relative}
+.choix.rangs{grid-auto-flow:row;grid-auto-columns:auto}
+.choix.deux{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.choix.trois{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+.choix.rangs,.choix.deux,.choix.trois{flex:1.5;height:auto;min-height:0;margin:0 0 5px}
+.scene:has(+.rangs){flex:0 0 22%}
+.choix.rangs button{gap:14px}
+.choix .n{font-size:clamp(3.5rem,18vw,5.5rem);font-weight:700;line-height:1;color:var(--nombre)}
+.choix .long{font-size:clamp(3rem,14vw,5rem)}
 .choix .oui{background:var(--bave)}
 .choix .non{opacity:.55}
-.choix .oui::before,.choix .non::before{position:absolute;top:-14px;left:50%;margin-left:-18px;width:36px;height:36px;border-radius:50%;
+.choix .oui::before,.choix .non::before{position:absolute;top:-10px;left:50%;margin-left:-18px;width:36px;height:36px;border-radius:50%;
   color:#fff;font-weight:700;line-height:36px;font-size:1.35rem;z-index:2}
-.choix.rangs .oui::before,.choix.rangs .non::before{top:50%;margin-top:-18px;left:-2px;margin-left:-10px}
+.choix.rangs .oui::before,.choix.rangs .non::before{top:50%;margin-top:-18px;left:-8px;margin-left:0}
 .choix .oui::before{content:"✓";background:#2d7a3e}
 .choix .non::before{content:"✕";background:var(--tomate)}
-.gros{background:var(--miel);border:4px solid var(--sapin);border-radius:20px;min-height:80px;padding:8px 32px;font-weight:700;
-  width:100%;max-width:420px;font-size:1.625rem;box-shadow:0 5px 0 var(--sapin);align-self:center}
+.choix button.lu{background:var(--bave);outline:5px solid var(--miel)}
+.choix button[data-n]::after{content:attr(data-n);position:absolute;right:-4px;top:-8px;width:40px;height:40px;border-radius:50%;background:var(--nombre);
+  color:#fff;font-weight:700;font-size:1.5rem;line-height:40px;text-align:center;z-index:2}
+.choix.rangs button[data-n]::after{right:10px;top:50%;margin-top:-20px}
+.choix.juste button{background:var(--bave)}
+
+/* Logique et Temps */
+.fig{overflow:visible;width:var(--o);height:var(--o);flex:none}
+.ombre svg{filter:brightness(0) opacity(.75)}
+.motif{display:flex;flex-wrap:wrap;gap:calc(var(--o)*.1);justify-content:center;align-content:center;width:100%}
+.motif .o.vide::before{content:"?";inset:0;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:calc(var(--o)*.6);line-height:1;color:var(--doux)}
+.motif .juste{background:var(--miel);border-radius:10px}
+.grille{display:grid;gap:3px;background:var(--sapin);border:3px solid var(--sapin);border-radius:8px;width:var(--o);flex:none}
+.grille>*{background:#fff;aspect-ratio:1;display:grid;place-items:center;position:relative;min-width:0}
+.grille svg{width:84%;height:84%}
+.grille .plein{background:var(--tomate)}
+.grille .trou{font-size:calc(var(--o)*.16);font-weight:700;color:var(--doux);line-height:1}
+.grille .juste{background:var(--miel)}
+.grille .vu::after{content:attr(data-n);position:absolute;right:2px;bottom:2px;min-width:22px;height:22px;border-radius:11px;background:var(--nombre);color:#fff;font-weight:700;font-size:.9rem;line-height:22px;text-align:center}
+.scene:has(.fleches){flex-direction:column;flex-wrap:nowrap;gap:8px}
+.fleches{display:flex;gap:6px;justify-content:center;flex:none}
+.fleches svg{width:calc(var(--o)*.22);height:calc(var(--o)*.22)}
+.mot{font-size:clamp(1.5rem,7.5vw,2.25rem);font-weight:700;line-height:1.1}
+.choix .jour{position:absolute;inset:0;border-radius:17px;display:grid;place-items:center}
+.semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:100%;max-width:720px}
+.semaine span{border-radius:8px;min-height:64px;display:grid;place-items:center;font-weight:700;font-size:1.15rem;border:3px solid transparent}
+.semaine .ici{border-color:var(--sapin)}
+.semaine .juste{border:4px solid var(--nombre);transform:scale(1.12)}
+.jours{display:flex;gap:10px;align-items:center;justify-content:center}
+.jours span{border-radius:14px;padding:10px 18px;font-size:1.75rem;font-weight:700;border:4px solid var(--sapin)}
+.jours .trou{border-style:dashed;color:var(--doux);background:#fff}
+.vignette{width:var(--o);height:var(--o);flex:none;border-radius:12px}
+.frise{display:flex;gap:6px;justify-content:center;width:100%}
+.frise .vignette{border:4px solid transparent}
+.frise .juste{border-color:var(--nombre)}
+
+.gros{background:var(--miel);border:4px solid var(--sapin);border-radius:20px;min-height:72px;padding:6px 32px;font-weight:700;flex:none;
+  width:100%;max-width:420px;font-size:1.625rem;box-shadow:0 5px 0 var(--sapin);align-self:center;margin-bottom:5px}
 .gros:disabled{opacity:.45;cursor:default}
 .saute{animation:saute .5s ease-out}
 @keyframes saute{40%{transform:translateY(-10px) scale(1.12)}}
+.pion .corps{transform-box:fill-box;transform-origin:50% 100%}
+.content .corps{animation:content .45s ease-out 2}
+@keyframes content{50%{transform:translateY(-9px) rotate(-6deg)}}
 .fin{align-items:center;justify-content:center;text-align:center}
-.fin svg{width:min(70%,240px)}
-
+.fin svg{width:min(80%,340px)}
+@media (max-width:400px){nav{font-size:1rem}nav button{padding:8px 7px}header{padding-left:4px;padding-right:4px}}
+@media (max-height:700px){.accueil .affiche{display:none}.voix{width:54px;height:54px}.carte{padding:8px;gap:8px}.gros{min-height:60px}.consigne h2{font-size:1.25rem}}
+/* Téléphone couché : dessin à gauche, réponses à droite. */
+@media (orientation:landscape) and (max-height:560px){
+  #jeu{min-height:250px}.piste{max-height:44px}
+  .carte:not(.fin){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}
+  .consigne,.gros{grid-column:1/-1;justify-self:center;width:100%}.scene,.choix{height:auto!important;margin:0 0 5px!important}
+  .carte>.choix:nth-child(2),.scene.donner{grid-column:1/-1}.scene.donner{flex-direction:row}
+}
 @media (min-width:600px) and (orientation:landscape){
-  #jeu{display:grid;grid-template-columns:2fr 3fr;align-items:center;min-height:calc(100dvh - 90px)}
-  .piste{max-height:none}.carte{min-height:min(560px,calc(100dvh - 100px))}
-  .choix button{min-height:clamp(96px,22dvh,190px)}
   .accueil{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;align-items:center}
   .accueil h1,.accueil .salades,.accueil>p{grid-column:1/-1;justify-self:center}
-}
-@media (max-width:380px),(max-height:700px){.accueil .affiche{display:none}.niveau{min-height:80px}.consigne h2{font-size:1.25rem}.voix{width:56px;height:56px}.carte{padding:10px;gap:10px}
-  .o{width:44px;height:44px}.serre .o{width:32px;height:32px}.petit .o{width:30px;height:30px}main{padding:10px}.panier{min-height:96px;padding:6px}
-  .choix.rangs button{min-height:80px}.choix button{min-height:96px}.gros{min-height:68px}.scene{min-height:80px}
-  .donner .reserve .o{width:50px;height:50px}.donner .panier .o{width:36px;height:36px}
-  .donner.serre .reserve .o{width:44px;height:44px}.donner.serre .panier .o{width:32px;height:32px}}
-@media (min-width:760px) and (min-height:600px){
-  .o{width:72px;height:72px}.serre .o{width:54px;height:54px}.petit .o{width:50px;height:50px}
-  .tas{max-width:460px}.tas.t2{max-width:170px}.tas.dix{max-width:560px}.petit{max-width:none}
-  .consigne h2{font-size:1.875rem}.donner .reserve .o{width:76px;height:76px}.donner .panier .o{width:60px;height:60px}
-  .donner.serre .reserve .o{width:62px;height:62px}.donner.serre .panier .o{width:48px;height:48px}
-  .suite span{width:92px;height:104px;font-size:3.25rem}.de{width:128px;height:128px}.pot{width:150px;height:139px}
 }
 
 /* Réglages */
@@ -161,7 +193,7 @@ th{font-weight:700}
 td:last-child,th:last-child{text-align:right;white-space:nowrap}
 .note{color:#3d5247;font-size:1rem}
 .lien{text-decoration:underline;min-height:44px;align-self:flex-start}
-@media (prefers-reduced-motion:reduce){.saute{animation:none}}
+@media (prefers-reduced-motion:reduce){.saute,.content .corps{animation:none}}
 </style>
 </head>
 <body>
@@ -178,6 +210,11 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap}
   <symbol id="fleur" viewBox="0 0 48 48"><g fill="#fff" stroke="#7a88a8" stroke-width="2"><ellipse cx="24" cy="11" rx="7" ry="9"/><ellipse cx="24" cy="37" rx="7" ry="9"/><ellipse cx="11" cy="24" rx="9" ry="7"/><ellipse cx="37" cy="24" rx="9" ry="7"/></g><circle cx="24" cy="24" r="8" fill="#f4b932" stroke="#a86d06" stroke-width="2.5"/></symbol>
   <symbol id="salade" viewBox="0 0 80 80"><g stroke="#2c6426" stroke-width="3" stroke-linejoin="round"><path d="M40 74C12 76 2 58 8 46c-6-10 2-20 10-20 2-12 14-18 22-14 8-4 20 2 22 14 8 0 16 10 10 20 6 12-4 30-32 28z" fill="#62ab4b"/><path d="M40 74C22 72 16 58 22 48c-2-10 6-16 18-14 12-2 20 4 18 14 6 10 0 24-18 26z" fill="#93cc63"/><path d="M40 72V44M40 60l-9-9M40 60l9-9" fill="none" stroke-linecap="round"/></g></symbol>
   <symbol id="escargot" viewBox="0 0 80 64"><path d="M62 24L58 6M69 25l5-17" stroke="#1f4d3a" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="6" r="4" fill="#1f4d3a"/><circle cx="74" cy="8" r="4" fill="#1f4d3a"/><path d="M4 59c10-8 40 0 47-12 4-8 2-24 14-24 11 0 14 10 11 20-4 14-14 18-26 18H7c-3 0-4-1-3-2z" fill="#f3cf9a" stroke="#1f4d3a" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="31" r="23" fill="#d8432b" stroke="#1f4d3a" stroke-width="3"/><path d="M31 31c0-5 8-4 8 2 0 9-15 10-16-1-1-13 20-17 24-3" fill="none" stroke="#ffe3a3" stroke-width="4.5" stroke-linecap="round"/><path d="M64 37c2 3 6 3 8 0" fill="none" stroke="#1f4d3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="64" cy="31" r="2" fill="#1f4d3a"/><circle cx="71" cy="31" r="2" fill="#1f4d3a"/></symbol>
+  <symbol id="oiseau" viewBox="0 0 48 48"><path d="M36 15l9 4-9 4z" fill="#f08a24" stroke="#a4520a" stroke-width="2" stroke-linejoin="round"/><path d="M3 22l12 4c2-12 9-18 16-16 7 1 9 9 6 18-3 9-11 12-19 11C10 38 6 31 3 22z" fill="#3f78c9" stroke="#1d3f77" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 26c4 6 10 6 14 1" fill="none" stroke="#1d3f77" stroke-width="2.5" stroke-linecap="round"/><circle cx="31" cy="17" r="2.5" fill="#fff"/><circle cx="31.500" cy="17" r="1.500" fill="#20302a"/><path d="M20 39v6M26 39v6" stroke="#a4520a" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="citron" viewBox="0 0 48 48"><path d="M4 26c3-2 3-5 6-9 7-9 21-9 28 0 3 4 3 6 6 9-3 3-3 5-6 9-7 8-21 8-28 0-3-4-3-6-6-9z" fill="#f7dc3f" stroke="#a88a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 21c2-3 5-5 8-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M26 11c1-5 6-8 12-7-1 6-6 9-12 7z" fill="#4f9a45" stroke="#2c6426" stroke-width="2"/></symbol>
+  <symbol id="voiture" viewBox="0 0 48 48"><path d="M3 33v-8l8-2 6-10h15l8 10 5 2v8z" fill="#d8432b" stroke="#6d1d10" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 23l4-6h5v6zM27 23v-6h4l5 6z" fill="#cfeaf5"/><g fill="#20302a" stroke="#fff" stroke-width="2.5"><circle cx="13" cy="34" r="6"/><circle cx="35" cy="34" r="6"/></g></symbol>
+  <symbol id="bateau" viewBox="0 0 48 48"><path d="M23 5v26M23 6l15 20H23zM20 11L8 26h12z" fill="#fff" stroke="#1d3f77" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 31h40l-7 12H11z" fill="#c9713f" stroke="#6e3412" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="fusee" viewBox="0 0 48 48"><path d="M19 38l5 8 5-8z" fill="#f4b932" stroke="#a86d06" stroke-width="2"/><path d="M16 26L7 38l10-2zM32 26l9 12-10-2z" fill="#d8432b" stroke="#6d1d10" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 2c10 9 11 24 7 36H17C13 26 14 11 24 2z" fill="#e8edf5" stroke="#3b4c6b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="19" r="5" fill="#45b3d8" stroke="#3b4c6b" stroke-width="2.5"/></symbol>
   <symbol id="pot" viewBox="0 0 112 104"><path d="M22 34L10 96c0 6 92 6 92 0L90 34z" fill="#c9713f" stroke="#6e3412" stroke-width="4" stroke-linejoin="round" transform="translate(0 -4)"/><rect x="16" y="14" width="80" height="22" rx="5" fill="#dd8a58" stroke="#6e3412" stroke-width="4"/><text x="56" y="80" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="42" fill="#fff">?</text></symbol>
   <symbol id="i-son" viewBox="0 0 32 32"><path d="M4 12h6l8-7v22l-8-7H4z" fill="#20302a"/><path d="M22 11c3 3 3 7 0 10M26 7c5 5 5 13 0 18" fill="none" stroke="#20302a" stroke-width="3" stroke-linecap="round"/></symbol>
   <symbol id="i-retour" viewBox="0 0 28 28"><path d="M17 5l-9 9 9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -212,29 +249,49 @@ const etat = Object.assign({voix: true, regle: 'un', salades: 0, bilan: {}}, (()
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
 
 /* ---------- Voix et sons ---------- */
-let voixFr = null;
-const synth = window.speechSynthesis;
-const chercherVoix = () => { const v = synth.getVoices().filter(x => /^fr/i.test(x.lang)); voixFr = v.find(x => /fr.FR/i.test(x.lang)) || v[0] || null; };
-if (synth) { chercherVoix(); synth.addEventListener?.('voiceschanged', chercherVoix); }
-/* Se termine à la fin de la phrase, ou après un délai si le navigateur ne le signale pas. */
-function dire(texte) {
-  if (!etat.voix || !synth) return attendre(Math.min(700, 250 + texte.length * 20));
-  synth.cancel();
+/* Phrases enregistrées (voix/*.mp3, créées par outils/) ; la voix de l'appareil ne sert que si un fichier manque. */
+const phrases = t => t.replace(/\u00a0/g, ' ').split(/(?<=[.!?,]) +/).filter(Boolean);
+function fichierVoix(p) {
+  let h = 0x811c9dc5;
+  for (const o of new TextEncoder().encode(p.toLowerCase().replace(/[ .,!?]+$/, '') + (/\?$/.test(p) ? '?' : ''))) h = Math.imul(h ^ o, 0x01000193) >>> 0;
+  return `voix/${h.toString(16).padStart(8, '0')}.mp3`;
+}
+const synth = window.speechSynthesis, clips = new Map();
+let audio, source = null, parole = 0;
+const contexte = () => audio ||= new (window.AudioContext || window.webkitAudioContext)();
+const charger = p => {
+  if (!clips.has(p)) clips.set(p, fetch(fichierVoix(p)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => contexte().decodeAudioData(b)).catch(() => { clips.delete(p); return null; }));
+  return clips.get(p);
+};
+function secours(p) {
+  if (!synth) return attendre(600);
   return new Promise(fin => {
-    const u = new SpeechSynthesisUtterance(texte);
-    u.lang = 'fr-FR'; u.rate = .9; if (voixFr) u.voice = voixFr;
-    u.onend = u.onerror = fin;
-    setTimeout(fin, 900 + texte.length * 90);
-    synth.speak(u);
+    const u = new SpeechSynthesisUtterance(p); u.lang = 'fr-FR'; u.rate = .9; u.pitch = 1.4;
+    u.onend = u.onerror = fin; setTimeout(fin, 900 + p.length * 90); synth.speak(u);
   });
 }
-const taire = () => synth && synth.cancel();
-let audio;
+async function dire(texte) {
+  if (!etat.voix) return attendre(Math.min(700, 250 + texte.length * 20));
+  taire();
+  const moi = parole, ps = phrases(texte);
+  ps.forEach(charger);
+  for (const p of ps) {
+    const son = await charger(p);
+    if (moi !== parole) return;
+    if (!son) { await secours(p); if (moi !== parole) return; continue; }
+    const c = contexte(); c.resume();
+    await new Promise(fin => {
+      source = c.createBufferSource(); source.buffer = son; source.connect(c.destination);
+      source.onended = fin; setTimeout(fin, son.duration * 1000 + 250); source.start();
+    });
+    if (moi !== parole) return;
+  }
+}
+function taire() { parole++; synth?.cancel(); try { source?.stop(); } catch {} source = null; }
 function son(notes) {
   if (!etat.voix) return;
   try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
+    contexte().resume();
     notes.forEach((f, i) => {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .11;
       o.type = 'triangle'; o.frequency.value = f;
@@ -250,7 +307,7 @@ const NIVEAUX = {
   1: {nom: 'Facile', note: "Nombres jusqu'à 5", choix: 2, compte: [2, 5], groupe: [2, 5], total: [3, 5], donner: [2, 5], des: 1, suite: [2, 10]},
   2: {nom: 'Moyen', note: "Nombres jusqu'à 10", choix: 3, compte: [4, 10], groupe: [3, 9], total: [5, 10], donner: [4, 10], des: 2, suite: [3, 20]},
   3: {nom: 'Difficile', note: "Nombres jusqu'à 20", choix: 3, compte: [10, 20], groupe: [6, 12], total: [8, 14], donner: [8, 12], des: 2, suite: [9, 20], grands: true},
-  4: {nom: 'Champion', note: "Nombres jusqu'à 40", choix: 3, compte: [21, 40], groupe: [9, 14], total: [12, 20], donner: [11, 15], des: 3, suite: [19, 40], grands: true},
+  4: {nom: 'Champion', note: "Nombres jusqu'à 40", choix: 3, compte: [21, 30], groupe: [8, 12], total: [12, 20], donner: [11, 15], des: 3, suite: [19, 40], grands: true},
 };
 
 /* ---------- Dessins ---------- */
@@ -261,8 +318,11 @@ const OBJETS = {
 const nomPluriel = o => OBJETS[o].replace(/^d['e] ?/, '');
 const objets = k => melange(Object.keys(OBJETS)).slice(0, k);
 const dessin = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-const pose = () => `transform:translate(${alea(-4, 4)}px,${alea(-4, 4)}px) rotate(${alea(-12, 12)}deg)`;
-const tas = (o, n, cls = '') => `<div class="tas ${cls}${n > 20 && !cls ? 'dix' : ''}">${Array.from({length: n}, () => `<span class="o"${n > 20 ? '' : ` style="${pose()}"`}>${dessin(o)}</span>`).join('')}</div>`;
+const pose = () => `transform:translate(${alea(-5, 5)}%,${alea(-5, 5)}%) rotate(${alea(-12, 12)}deg)`;
+const objet = o => `<span class="o">${dessin(o)}</span>`;
+const tas = (o, n, cls = '') => `<div class="tas ${cls}">${Array.from({length: n}, () => `<span class="o">${dessin(o).replace('<svg', `<svg style="${pose()}"`)}</span>`).join('')}</div>`;
+/* Au-delà de 20 : des paquets de dix, puis le reste. */
+const dizaines = (o, n) => `<div class="dizaines">${Array.from({length: Math.ceil(n / 10)}, (_, i) => `<div class="dizaine">${objet(o).repeat(Math.min(10, n - 10 * i))}</div>`).join('')}</div>`;
 const vides = n => Array.from({length: n}, () => '<span class="o vide"></span>').join('');
 const POINTS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
 const de = n => `<svg class="de" viewBox="0 0 96 96" role="img" aria-label="Dé"><rect x="3" y="3" width="90" height="90" rx="18" fill="#fff" stroke="#1f4d3a" stroke-width="5"/>${
@@ -281,12 +341,12 @@ const coupe = (total, min = 1) => { const a = alea(min, total - min); return [a,
 /* Chaque type renvoie : texte (affiché et lu), scene, choix, et corrige(scène, bonBouton)
    qui prépare la correction et donne les éléments à compter et la phrase de fin. */
 const MATHS = {
-  compter: {nom: 'Compter une collection', rang: 1, icone: g => g('etoile'), cree(N) {
+  compter: {nom: 'Compter une collection', rang: 1, cree(N) {
     const [o] = objets(1), n = alea(...N.compte);
-    return {texte: `Combien y a-t-il ${OBJETS[o]} ?`, scene: tas(o, n), serre: n > 10, choix: chiffres(n, N.choix),
+    return {texte: `Combien y a-t-il ${OBJETS[o]} ?`, scene: n > 20 ? dizaines(o, n) : tas(o, n), choix: chiffres(n, N.choix),
       corrige: s => ({liste: parDizaines($$('.o', s)), phrase: `Il y en a ${n}.`})};
   }},
-  de: {nom: 'Lire un dé', rang: 1, icone: (g, t) => t('⚄'), cree(N) {
+  de: {nom: 'Lire un dé', rang: 1, cree(N) {
     if (N.des === 1) {
       const n = alea(1, 6);
       return {texte: 'Combien de points sur le dé ?', scene: de(n), choix: chiffres(n, N.choix), corrige: s => ({liste: $$('circle', s), phrase: `Il y en a ${n}.`})};
@@ -295,13 +355,13 @@ const MATHS = {
     return {texte: 'Combien de points en tout ?', scene: ds.map(de).join(''), choix: chiffres(total, N.choix),
       corrige: s => ({liste: $$('circle', s), phrase: `Il y en a ${total}.`})};
   }},
-  groupe: {nom: 'Trouver le bon groupe', rang: 1, icone: (g, t) => t('4 ?'), cree(N) {
+  groupe: {nom: 'Trouver le bon groupe', rang: 1, cree(N) {
     const n = alea(...N.groupe), os = objets(N.choix);
     return {texte: `Touche le groupe de ${n}.`, scene: '', rangs: true,
       choix: chiffres(n, N.choix).map((c, i) => ({html: tas(os[i], +c.nom, 'petit'), ok: c.ok, nom: `${c.nom} ${nomPluriel(os[i])}`})),
       corrige: (s, b) => ({liste: $$('.o', b), phrase: `Il y en a ${n}.`})};
   }},
-  comparer: {nom: 'Comparer', rang: 1, icone: (g, t) => t('< >'), cree(N) {
+  comparer: {nom: 'Comparer', rang: 1, cree(N) {
     const plus = Math.random() < .5, [a, z] = N.grands ? N.suite : [1, N.groupe[1]], ecart = N.des === 1 ? 2 : 1;
     let ns; do { ns = Array.from({length: N.choix}, () => alea(a, z)).sort((x, y) => x - y); } while (ns.some((x, i) => i && x - ns[i - 1] < ecart));
     const bon = plus ? ns.at(-1) : ns[0];
@@ -312,26 +372,26 @@ const MATHS = {
       choix: melange(ns).map((n, i) => ({html: tas(os[i], n, 'petit'), ok: n === bon, nom: `${n} ${nomPluriel(os[i])}`})),
       corrige: (s, b) => ({liste: $$('.o', b), phrase: `Il y en a ${bon}.`})};
   }},
-  avant: {nom: "Le nombre d'avant", rang: 2, icone: (g, t) => t('? 5'), cree(N) {
+  avant: {nom: "Le nombre d'avant", rang: 2, cree(N) {
     const n = Math.max(3, alea(...N.suite));
     return {texte: `Quel nombre vient juste avant ${n} ?`, scene: `<div class="suite"><span class="trou">?</span><span>${n}</span></div>`,
       choix: chiffres(n - 1, N.choix, [n]), corrige: s => bande(s, n - 1, `Juste avant ${n}, c'est ${n - 1}.`)};
   }},
-  apres: {nom: "Le nombre d'après", rang: 2, icone: (g, t) => t('5 ?'), cree(N) {
+  apres: {nom: "Le nombre d'après", rang: 2, cree(N) {
     const n = alea(N.suite[0], N.suite[1] - 1);
     return {texte: `Quel nombre vient juste après ${n} ?`, scene: `<div class="suite"><span>${n}</span><span class="trou">?</span></div>`,
       choix: chiffres(n + 1, N.choix, [n]), corrige: s => bande(s, n + 1, `Juste après ${n}, c'est ${n + 1}.`)};
   }},
-  trou: {nom: 'Le nombre qui manque', rang: 2, icone: (g, t) => t('1 ? 3'), cree(N) {
+  trou: {nom: 'Le nombre qui manque', rang: 2, cree(N) {
     /* Au niveau Champion, on compte aussi de 2 en 2, de 5 en 5 et de 10 en 10. */
     const pas = N.des === 3 ? un([1, 2, 5, 10]) : 1, a = pas > 1 ? pas * alea(1, 40 / pas - 3 || 1) : alea(Math.max(1, N.suite[0] - 1), N.suite[1] - 3), i = alea(1, 2);
     const ns = [0, 1, 2, 3].map(k => a + k * pas), carte = cache => `<div class="suite">${ns.map((n, k) => k !== i ? `<span>${n}</span>` : cache ? '<span class="trou">?</span>' : `<span class="juste">${n}</span>`).join('')}</div>`;
     return {texte: 'Quel nombre manque ?', scene: carte(true), choix: chiffres(ns[i], N.choix, ns.filter((_, k) => k !== i)),
       corrige: s => { s.innerHTML = carte(); return {liste: $$('span', s), noms: ns, phrase: `Il manquait ${ns[i]}.`}; }};
   }},
-  donner: {nom: 'Donner une quantité', rang: 2, icone: g => g('pomme'), cree(N) {
+  donner: {nom: 'Donner une quantité', rang: 2, cree(N) {
     const [o] = objets(1), n = alea(...N.donner);
-    return {texte: `Mets ${n} ${nomPluriel(o)} dans le panier.`, panier: n, choix: [], cls: 'donner', serre: n > 8,
+    return {texte: `Mets ${n} ${nomPluriel(o)} dans le panier.`, panier: n, choix: [], cls: 'donner',
       scene: `<div class="panier" aria-label="Panier"></div><div class="tas reserve">${
         Array.from({length: n + alea(2, 3)}, () => `<button class="o" aria-label="${o}">${dessin(o)}</button>`).join('')}</div>`,
       corrige: s => {
@@ -341,31 +401,31 @@ const MATHS = {
         return {liste: [...p.children], phrase: `Il y en a ${n}.`};
       }};
   }},
-  manque: {nom: 'Compléter', rang: 3, icone: g => g('vide'), cree(N) {
+  manque: {nom: 'Compléter', rang: 3, cree(N) {
     const total = N.des === 3 ? 20 : N.grands ? 10 : alea(...N.total), a = alea(Math.max(1, total - 7), total - 1), m = total - a, [o] = objets(1), aide = N.des === 1;
     /* Au niveau Facile, les places vides restent visibles pour aider. */
-    return {texte: `Combien en manque-t-il pour faire ${total} ?`, serre: total > 10, scene: tas(o, a).replace(/<\/div>$/, (aide ? vides(m) : '') + '</div>'),
+    return {texte: `Combien en manque-t-il pour faire ${total} ?`, scene: tas(o, a).replace(/<\/div>$/, (aide ? vides(m) : '') + '</div>'),
       choix: chiffres(m, N.choix), corrige: s => {
         if (!aide) $('.tas', s).insertAdjacentHTML('beforeend', vides(m));
         return {liste: $$('.vide', s), phrase: `${a} et ${m}, ça fait ${total}. Il en manque ${m}.`};
       }};
   }},
-  plus: {nom: 'Ajouter', rang: 3, icone: (g, t) => t('+'), cree(N) {
+  plus: {nom: 'Ajouter', rang: 3, cree(N) {
     const total = alea(...N.total), [a, b] = coupe(total, total > 10 ? total - 10 : 1), [x, y] = objets(2);
-    return {texte: 'Combien y en a-t-il en tout ?', serre: total > 8, scene: `${tas(x, a, 't2')}<span class="op">+</span>${tas(y, b, 't2')}`, choix: chiffres(total, N.choix),
-      corrige: s => ({liste: $$('.o', s), phrase: `${a} et ${b}, ça fait ${total}.`})};
+    return {texte: 'Combien y en a-t-il en tout ?', scene: `${tas(x, a, 't2')}<span class="op">+</span>${tas(y, b, 't2')}`, choix: chiffres(total, N.choix),
+      corrige: s => ({liste: parDizaines($$('.o', s)), phrase: `${a} et ${b}, ça fait ${total}.`})};
   }},
-  addition: {nom: "Trouver l'addition", rang: 3, icone: (g, t) => t('+ ?'), cree(N) {
-    const total = alea(N.total[0], Math.min(12, N.total[1])), [x, y] = objets(2);
+  addition: {nom: "Trouver l'addition", rang: 3, cree(N) {
+    const total = alea(Math.min(8, N.total[0]), Math.min(10, N.total[1])), [x, y] = objets(2);
     return {texte: `Où y en a-t-il ${total} en tout ?`, scene: '', rangs: true,
       choix: chiffres(total, N.choix, [1]).map(c => {
         const [a, b] = coupe(+c.nom);
         return {ok: c.ok, nom: `${a} plus ${b}`, html: `${tas(x, a, 'petit')}<span class="op petite-op">+</span>${tas(y, b, 'petit')}`};
       }), corrige: (s, b) => ({liste: $$('.o', b), phrase: `Il y en a ${total}.`})};
   }},
-  cache: {nom: 'Trouver la partie cachée', rang: 3, icone: g => g('pot'), cree(N) {
+  cache: {nom: 'Trouver la partie cachée', rang: 3, cree(N) {
     const total = alea(...N.total), bas = Math.max(1, total - 10), c = alea(bas, Math.max(bas, Math.min(N.des === 3 ? 9 : 5, total - 1))), v = total - c, [o] = objets(1);
-    return {texte: `Il y a ${total} ${nomPluriel(o)}. Combien sont sous le pot ?`, serre: total > 8, scene: `${tas(o, v, 't2')}<div class="pot">${dessin('pot')}</div>`,
+    return {texte: `Il y a ${total} ${nomPluriel(o)}. Combien sont sous le pot ?`, scene: `${tas(o, v, 't2')}<div class="pot">${dessin('pot')}</div>`,
       choix: chiffres(c, N.choix), corrige: s => {
         const p = $('.pot', s); p.classList.add('leve'); p.insertAdjacentHTML('beforeend', tas(o, c, 't2'));
         return {liste: $$('.o', p), phrase: `${v} et ${c}, ça fait ${total}. Il y en avait ${c} sous le pot.`};
@@ -384,59 +444,284 @@ function bande(s, bon, phrase) {
   return {liste: [], phrase};
 }
 
-/* ---------- Piste ---------- */
-const CASES = 12;
-/* Trois rangées en paysage, deux en portrait pour laisser la place aux boutons. */
-const PISTES = {
-  haute: {d: 'M52 50H330A50 50 0 0 1 330 150H92A50 50 0 0 0 92 250H338', vb: '0 0 430 300', salade: [342, 206]},
-  basse: {d: 'M18 46H424A50 50 0 0 1 424 146H102', vb: '0 0 520 192', salade: [14, 104]},
+/* ---------- Logique ---------- */
+const COULEURS = {rouge: '#d8432b', bleu: '#2f6fd0', jaune: '#f4c22f', vert: '#3f9142'};
+const FORMES = {
+  rond: '<circle cx="24" cy="24" r="19"/>', 'carré': '<rect x="6" y="6" width="36" height="36" rx="2"/>',
+  triangle: '<path d="M24 5l21 37H3z"/>', rectangle: '<rect x="2" y="13" width="44" height="22" rx="2"/>',
 };
-function dessinePiste(types, forme = 'haute') {
-  const {d: CHEMIN, vb, salade} = PISTES[forme];
-  const NS = 'http://www.w3.org/2000/svg', p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', CHEMIN);
-  const L = p.getTotalLength(), pas = L / CASES;
-  let traits = '', icones = '';
-  for (let i = 0; i <= CASES; i++) {
-    const a = p.getPointAtLength(Math.max(0, i * pas - .5)), b = p.getPointAtLength(Math.min(L, i * pas + .5));
-    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / d * 36, ny = (b.x - a.x) / d * 36, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-    traits += `<path d="M${x - nx} ${y - ny}L${x + nx} ${y + ny}"/>`;
-    if (i === CASES) break;
-    const c = p.getPointAtLength((i + .5) * pas);
-    const g = id => id === 'vide' ? `<circle cx="${c.x}" cy="${c.y}" r="14" fill="none" stroke="#50665b" stroke-width="3.5" stroke-dasharray="6 5"/>`
-      : `<use href="#${id}" x="${c.x - 17}" y="${c.y - 17}" width="34" height="34"/>`;
-    const t = s => s === '⚄' ? `<g transform="translate(${c.x - 16} ${c.y - 16}) scale(.333)">${de(5).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
-      : `<text x="${c.x}" y="${c.y + 9}" text-anchor="middle">${s}</text>`;
-    icones += TYPES[types[i]].icone(g, t);
-  }
-  return {L, pas, svg: `<svg class="piste" viewBox="${vb}" role="img" aria-label="La piste de l'escargot">
-    <path d="${CHEMIN}" fill="none" stroke="#1f4d3a" stroke-width="80"/>
-    <path d="${CHEMIN}" fill="none" stroke="#fffdf4" stroke-width="72"/>
-    <path class="bave" d="${CHEMIN}" fill="none" stroke="#dff0a8" stroke-width="72" stroke-dasharray="0 ${L + 10}"/>
-    <g stroke="#1f4d3a" stroke-width="4">${traits}</g>
-    <g font-family="Andika,sans-serif" font-weight="700" font-size="25" fill="#2b4ea2">${icones}</g>
-    <use href="#salade" x="${salade[0]}" y="${salade[1]}" width="84" height="84"/>
-    <g class="pion"><use href="#escargot" x="-35" y="-34" width="70" height="56"/></g></svg>`};
+const forme = (f, c, {t = 1, rot = 0, dedans = ''} = {}) => `<g transform="translate(24 24) rotate(${rot}) scale(${t}) translate(-24 -24)" fill="${COULEURS[c]}" stroke="#20302a" stroke-width="2.5" stroke-linejoin="round">${FORMES[f]}${
+  dedans === 'point' ? '<circle cx="24" cy="26" r="6" fill="#fff"/>' : dedans === 'trait' ? '<path d="M15 26h18" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' : ''}</g>`;
+const fig = (...a) => `<svg class="fig" viewBox="0 0 48 48" aria-hidden="true">${forme(...a)}</svg>`;
+const cles = o => Object.keys(o);
+const FAMILLES = {
+  'des animaux': ['coccinelle', 'poisson', 'escargot', 'oiseau'],
+  'des fruits ou des légumes': ['pomme', 'carotte', 'citron', 'salade'],
+  'pour voyager': ['voiture', 'bateau', 'fusee'],
+};
+const FLECHES = {haut: [0, -1, 0], droite: [1, 0, 90], bas: [0, 1, 180], gauche: [-1, 0, 270]};
+const fleche = d => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l17 19H30v21H18V23H7z" transform="rotate(${FLECHES[d][2]} 24 24)" fill="#2b4ea2"/></svg>`;
+const quadrillage = pleins => `<div class="grille" style="grid-template-columns:repeat(3,1fr)">${Array.from({length: 9}, (_, i) => `<i class="${pleins.includes(i) ? 'plein' : ''}"></i>`).join('')}</div>`;
+
+const LOGIQUE = {
+  forme: {nom: 'Reconnaître une forme', rang: 1, cree(N) {
+    const fs = melange(cles(FORMES)).slice(0, N.n < 3 ? 3 : 4), f = fs[0], cs = melange(cles(COULEURS));
+    return {texte: `Touche le ${f}.`, scene: '', cls2: fs.length > 3 ? 'deux' : 'rangs',
+      choix: melange(fs.map((x, i) => ({html: fig(x, cs[i], N.n > 1 ? {rot: un([0, 15, -20, 35]), t: .9} : {}), ok: x === f, nom: x}))),
+      corrige: () => ({liste: [], phrase: `Voilà le ${f}.`})};
+  }},
+  ombre: {nom: "Retrouver l'ombre", rang: 1, cree(N) {
+    const os = melange([...cles(OBJETS), 'oiseau', 'voiture', 'bateau', 'fusee', 'escargot']).slice(0, N.n + 1);
+    return {texte: 'À qui est cette ombre ?', scene: `<div class="ombre modele"><span class="o">${dessin(os[0])}</span></div>`, cls2: os.length > 3 ? 'deux' : '',
+      choix: melange(os).map(o => ({html: `<span class="o">${dessin(o)}</span>`, ok: o === os[0], nom: o})),
+      corrige: s => { $('.ombre', s).classList.remove('ombre'); return {liste: [], phrase: "C'était son ombre."}; }};
+  }},
+  meme: {nom: 'Trouver le même dessin', rang: 1, cree(N) {
+    const D = ['', 'point', 'trait'], v = {f: un(['rond', 'carré', 'triangle']), c: un(cles(COULEURS)), d: un(D)};
+    const autre = (l, x) => un(l.filter(y => y !== x));
+    /* Chaque piège diffère du modèle par un seul détail. */
+    const pieges = [{...v, c: autre(cles(COULEURS), v.c)}, {...v, f: autre(['rond', 'carré', 'triangle'], v.f)}, {...v, d: autre(D, v.d)}];
+    const tous = [v, ...(N.n === 1 ? pieges.slice(0, 2) : pieges)], dess = x => fig(x.f, x.c, {dedans: x.d});
+    return {texte: 'Trouve le même dessin.', scene: dess(v), cls2: tous.length > 3 ? 'deux' : '',
+      choix: melange(tous).map(x => ({html: dess(x), ok: x === v, nom: [x.f, x.c, x.d].join(' ').trim()})),
+      corrige: () => ({liste: [], phrase: 'Regarde bien la forme, la couleur et le dessin.'})};
+  }},
+  intrus: {nom: "Trouver l'intrus", rang: 1, cree(N) {
+    if (N.n === 1) {
+      const [f, x] = melange(cles(FORMES)), cs = melange(cles(COULEURS));
+      return {texte: "Trouve l'intrus.", scene: '', cls2: 'deux', choix: melange([x, f, f, f].map((y, i) => ({html: fig(y, cs[i]), ok: !i, nom: `${y} ${cs[i]}`}))),
+        corrige: () => ({liste: [], phrase: `Tous les autres sont des ${f}s.`})};
+    }
+    const [a, b] = melange(cles(FAMILLES)), trois = melange(FAMILLES[a]).slice(0, 3), x = un(FAMILLES[b]);
+    return {texte: "Trouve l'intrus.", scene: '', cls2: 'deux', choix: melange([x, ...trois].map((o, i) => ({html: `<span class="o">${dessin(o)}</span>`, ok: !i, nom: o}))),
+      corrige: () => ({liste: [], phrase: a === 'pour voyager' ? 'Avec les autres, on peut voyager.' : `Tous les autres sont ${a}.`})};
+  }},
+  suite: {nom: 'Continuer une suite', rang: 2, cree(N) {
+    const motif = un({1: ['AB', 'AB', 'AAB'], 2: ['AAB', 'ABB', 'ABC'], 3: ['ABC', 'ABAC', 'AABB', 'ABB']}[N.n]), L = motif.length;
+    const os = melange([...cles(OBJETS), 'oiseau', 'voiture']), lettres = [...new Set(motif)], de = l => os['ABC'.indexOf(l)];
+    const longueur = N.n === 3 ? 3 * L - (L > 3 ? 2 : 0) : 2 * L + alea(1, L), trou = N.n === 3 ? alea(L, longueur - 2) : longueur - 1;
+    const seq = Array.from({length: longueur}, (_, i) => de(motif[i % L])), bon = seq[trou];
+    const propose = [...new Set([bon, ...lettres.map(de), ...os.slice(3)])].slice(0, N.n === 1 ? 2 : 3);
+    const dess = fini => `<div class="motif">${seq.map((o, i) => i !== trou ? `<span class="o">${dessin(o)}</span>` : fini ? `<span class="o juste">${dessin(o)}</span>` : '<span class="o vide"></span>').join('')}</div>`;
+    return {texte: N.n === 3 ? "Qu'est-ce qui manque ?" : "Qu'est-ce qui vient après ?", scene: dess(),
+      choix: melange(propose).map(o => ({html: `<span class="o">${dessin(o)}</span>`, ok: o === bon, nom: o})),
+      corrige: s => { s.innerHTML = dess(true); return {liste: [], phrase: "C'est toujours le même ordre qui recommence."}; }};
+  }},
+  ranger: {nom: 'Ranger par taille', rang: 2, cree(N) {
+    const n = N.n + 2, [o] = objets(1), monte = N.n === 1 || Math.random() < .5;
+    const tailles = Array.from({length: n}, (_, i) => Math.round(30 + 66 * i / (n - 1)));
+    return {texte: monte ? 'Touche du plus petit au plus grand.' : 'Touche du plus grand au plus petit.', scene: '', cls2: n === 3 ? 'rangs' : n === 4 ? 'deux' : 'trois', ordre: true,
+      choix: melange(tailles.map((t, i) => ({html: `<span class="o" style="width:calc(var(--o)*${t / 100});height:calc(var(--o)*${t / 100})">${dessin(o)}</span>`, rang: monte ? i : n - 1 - i, nom: `taille ${i + 1}`}))), phrase: "Voilà, c'est dans l'ordre."};
+  }},
+  grille: {nom: 'Reproduire une grille', rang: 2, cree(N) {
+    const k = N.n + 1, cle = x => [...x].sort().join(''), v = melange([...Array(9).keys()]).slice(0, k), vus = [cle(v)], tous = [v];
+    while (tous.length < (N.n === 1 ? 2 : 3)) {
+      const x = [...v]; x[alea(0, k - 1)] = un([...Array(9).keys()].filter(i => !v.includes(i)));
+      if (!vus.includes(cle(x))) { vus.push(cle(x)); tous.push(x); }
+    }
+    return {texte: 'Trouve la même grille.', scene: quadrillage(v),
+      choix: melange(tous).map(x => ({html: quadrillage(x), ok: x === v, nom: 'cases ' + cle(x)})), corrige: () => ({liste: [], phrase: 'Regarde bien où sont les cases rouges.'})};
+  }},
+  tableau: {nom: 'Compléter un tableau', rang: 3, cree(N) {
+    const n = N.n === 1 ? 2 : 3, fs = melange(cles(FORMES)).slice(0, n), cs = melange(cles(COULEURS)).slice(0, n), li = alea(0, n - 1), co = alea(0, n - 1);
+    const dess = fini => `<div class="grille" style="grid-template-columns:repeat(${n},1fr)">${fs.flatMap((f, i) => cs.map((c, j) => i !== li || j !== co ? `<span>${fig(f, c)}</span>` : fini ? `<span class="juste">${fig(f, c)}</span>` : '<span class="trou">?</span>')).join('')}</div>`;
+    const autreF = un(fs.filter(f => f !== fs[li])), autreC = un(cs.filter(c => c !== cs[co]));
+    const tous = [[fs[li], cs[co]], [autreF, cs[co]], [fs[li], autreC]];
+    return {texte: 'Quel dessin va dans la case vide ?', scene: dess(), choix: melange(tous).map(x => ({html: fig(...x), ok: x === tous[0], nom: x.join(' ')})),
+      corrige: s => { s.innerHTML = dess(true); return {liste: [], phrase: 'Même forme sur la ligne, même couleur dans la colonne.'}; }};
+  }},
+  devine: {nom: 'Suivre des indices', rang: 3, cree(N) {
+    const F = cles(FORMES), C = cles(COULEURS), nb = N.n === 3 ? 4 : 3;
+    /* On tire des indices jusqu'à ce qu'ils désignent un seul dessin et soient tous nécessaires. */
+    for (;;) {
+      const tous = melange(F.flatMap(f => C.map(c => ({f, c})))).slice(0, nb), v = tous[0];
+      const nonC = un(C.filter(c => c !== v.c)), nonF = un(F.filter(f => f !== v.f)), nonF2 = un(F.filter(f => f !== v.f && f !== nonF));
+      const ind = {estC: [x => x.c === v.c, `Je suis ${v.c}.`], estF: [x => x.f === v.f, `Je suis un ${v.f}.`],
+        nonC: [x => x.c !== nonC, `Je ne suis pas ${nonC}.`], nonF: [x => x.f !== nonF, `Je ne suis pas un ${nonF}.`], nonF2: [x => x.f !== nonF2, `Je ne suis pas un ${nonF2}.`]};
+      const liste = {1: ['estC', 'estF'], 2: ['estC', 'nonF'], 3: ['nonC', 'nonF', 'nonF2']}[N.n].map(k => ind[k]);
+      const reste = l => tous.filter(x => l.every(i => i[0](x))).length;
+      if (reste(liste) !== 1 || liste.some((_, i) => reste(liste.filter((_, j) => j !== i)) < 2)) continue;
+      return {texte: liste.map(i => i[1]).join(' ') + ' Qui suis-je ?', scene: '', cls2: nb > 3 ? 'deux' : 'rangs',
+        choix: melange(tous).map(x => ({html: fig(x.f, x.c), ok: x === v, nom: `${x.f} ${x.c}`})), corrige: () => ({liste: [], phrase: `Je suis le ${v.f} ${v.c}.`})};
+    }
+  }},
+  fleches: {nom: 'Suivre un chemin fléché', rang: 3, cree(N) {
+    const T = N.n === 3 ? 4 : 3, pas = N.n + 1;
+    for (;;) {
+      const dirs = Array.from({length: pas}, () => un(cles(FLECHES))), ch = [[alea(0, T - 1), alea(0, T - 1)]];
+      for (const d of dirs) ch.push([ch.at(-1)[0] + FLECHES[d][0], ch.at(-1)[1] + FLECHES[d][1]]);
+      const ids = ch.map(([x, y]) => y * T + x);
+      if (ch.some(([x, y]) => x < 0 || y < 0 || x >= T || y >= T) || new Set(ids).size < ids.length) continue;
+      const libres = melange([...Array(T * T).keys()].filter(i => !ids.includes(i))), os = objets(3), place = {[ids.at(-1)]: os[0], [libres[0]]: os[1], [libres[1]]: os[2]};
+      return {texte: "Suis les flèches. Où arrive l'escargot ?",
+        scene: `<div class="fleches">${dirs.map(fleche).join('')}</div><div class="grille" style="grid-template-columns:repeat(${T},1fr)">${Array.from({length: T * T}, (_, i) => `<span data-i="${i}">${i === ids[0] ? dessin('escargot') : place[i] ? dessin(place[i]) : ''}</span>`).join('')}</div>`,
+        choix: melange(os).map(o => ({html: `<span class="o">${dessin(o)}</span>`, ok: o === os[0], nom: o})),
+        corrige: s => ({liste: ids.slice(1).map(i => $(`[data-i="${i}"]`, s)), phrase: "L'escargot arrive ici."})};
+    }
+  }},
+};
+
+/* ---------- Temps ---------- */
+const JOURS = {lundi: '#f6b9ad', mardi: '#f9d77e', mercredi: '#bfe08a', jeudi: '#9fd9d2', vendredi: '#a9c6f2', samedi: '#cdb7ee', dimanche: '#f3b6d6'};
+const semaine = cles(JOURS), jourA = (i, d) => semaine[(i + d + 7) % 7];
+const mot = (m, img = '') => `${img}<span class="mot">${m}</span>`;
+const choixJour = (j, ok) => ({html: `<span class="jour mot" style="background:${JOURS[j]}">${j}</span>`, ok, nom: j});
+const frise7 = (ici, juste) => `<div class="semaine">${semaine.map(j => `<span class="${j === ici ? 'ici' : j === juste ? 'juste' : ''}" style="background:${JOURS[j]}" title="${j}">${j.slice(0, 3)}</span>`).join('')}</div>`;
+function question7(N, i, d, texte, phrase) {
+  const bon = jourA(i, d), autres = melange(semaine.filter(j => j !== bon && j !== semaine[i])), piege = jourA(i, -d);
+  const tuile = `<span style="background:${JOURS[semaine[i]]}">${semaine[i]}</span>`, trou = '<span class="trou">?</span>';
+  return {texte, lus: true, rangs: true, scene: N.n === 1 ? frise7(semaine[i]) : `<div class="jours">${d < 0 ? trou + tuile : tuile + trou}</div>`,
+    choix: melange([bon, piege, ...autres.filter(j => j !== piege)].slice(0, N.n === 1 ? 2 : 3)).map(j => choixJour(j, j === bon)),
+    corrige: s => { s.innerHTML = frise7(semaine[i], bon); return {liste: [], phrase}; }};
 }
+/* La même maison à quatre moments de la journée. */
+const MOMENTS = {
+  'le matin': ['#ffe3b8', '<circle cx="12" cy="40" r="12" fill="#f9a93a"/>', '#cfeaf5'],
+  "l'après-midi": ['#a9dcf5', '<circle cx="48" cy="13" r="9" fill="#f9d02e"/>', '#cfeaf5'],
+  'le soir': ['#e58a6b', '<circle cx="54" cy="44" r="9" fill="#d8432b"/>', '#ffe066'],
+  'la nuit': ['#1f2c5c', '<path d="M50 6a10 10 0 1 0 8 16A9 9 0 0 1 50 6z" fill="#fff3b0"/><g fill="#fff"><circle cx="10" cy="10" r="1.500"/><circle cx="24" cy="6" r="1.500"/><circle cx="8" cy="26" r="1.500"/><circle cx="36" cy="14" r="1.500"/></g>', '#33406b'],
+};
+const vignette = html => `<svg class="vignette" viewBox="0 0 64 64" aria-hidden="true">${html}</svg>`;
+const moment = m => vignette(`<rect width="64" height="64" fill="${MOMENTS[m][0]}"/>${MOMENTS[m][1]}<rect y="48" width="64" height="16" fill="${m === 'la nuit' ? '#24442f' : '#62ab4b'}"/><path d="M20 34v20h26V34z" fill="#fff3da" stroke="#5b3a1c" stroke-width="2"/><path d="M16 35l17-14 17 14z" fill="#c0512f" stroke="#5b3a1c" stroke-width="2" stroke-linejoin="round"/><rect x="25" y="38" width="8" height="8" fill="${MOMENTS[m][2]}" stroke="#5b3a1c" stroke-width="1.500"/><rect x="37" y="42" width="6" height="12" fill="#8a5a2b"/>`);
+const ACTIVITES = [
+  ['le matin', 'Quand prend-on le petit-déjeuner ?'], ['le matin', 'Quand se réveille-t-on ?'], ['le matin', "Quand s'habille-t-on pour aller à l'école ?"],
+  ["l'après-midi", 'Quand prend-on le goûter ?'], ["l'après-midi", 'Quand fait-on la sieste ?'],
+  ['le soir', 'Quand prend-on le dîner ?'], ['le soir', 'Quand met-on son pyjama ?'], ['le soir', "Quand lit-on l'histoire avant de dormir ?"],
+  ['la nuit', 'Quand voit-on les étoiles ?'], ['la nuit', 'Quand tout le monde dort-il ?'],
+];
+const arbre = (ciel, sol, feuillage) => vignette(`<rect width="64" height="64" fill="${ciel}"/><rect y="50" width="64" height="14" fill="${sol}"/><path d="M32 54V26M32 38l-11-11M32 34l11-11M32 28l-4-12" fill="none" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>${feuillage}`);
+const ronds = (c, r, pts) => `<g fill="${c}">${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+const SAISONS = {
+  "l'hiver": arbre('#cfe0ee', '#fff', ronds('#fff', 2.2, [[8, 10], [18, 20], [30, 6], [44, 10], [56, 18], [10, 36], [52, 36], [24, 44], [42, 42]])),
+  'le printemps': arbre('#d6f0f7', '#8fce62', ronds('#f29cc0', 6, [[20, 24], [28, 14], [40, 16], [46, 25], [34, 24], [26, 30], [40, 31]]) + ronds('#fff', 2, [[20, 24], [40, 16], [34, 24], [46, 25]])),
+  "l'été": arbre('#8fd3f5', '#5aa63f', '<circle cx="55" cy="9" r="7" fill="#f9d02e"/>' + ronds('#3f9142', 10, [[21, 25], [30, 15], [42, 24], [32, 28]])),
+  "l'automne": arbre('#e9dfcb', '#c9a45c', ronds('#e07a1f', 7, [[20, 25], [30, 14], [43, 21]]) + ronds('#b8431f', 6, [[33, 25], [24, 18], [40, 30]]) + ronds('#e07a1f', 2.5, [[10, 52], [20, 57], [46, 54], [55, 58]])),
+};
+const annee = cles(SAISONS);
+const INDICES_SAISON = [
+  ["l'hiver", 'Quand peut-on faire un bonhomme de neige ?'], ["l'hiver", 'Quand fête-t-on Noël ?'], ["l'hiver", 'Quand fait-il le plus froid ?'],
+  ['le printemps', 'Quand les premières fleurs sortent-elles ?'], ['le printemps', 'Quand cherche-t-on les œufs de Pâques ?'],
+  ["l'été", 'Quand fait-il le plus chaud ?'], ["l'été", 'Quand sont les grandes vacances ?'],
+  ["l'automne", 'Quand les feuilles des arbres tombent-elles ?'], ["l'automne", 'Quand ramasse-t-on les marrons ?'],
+];
+/* Histoires en quatre images, de la première à la dernière. */
+const terre = '<rect width="64" height="64" fill="#d6f0f7"/><rect y="44" width="64" height="20" fill="#9a6a3c"/>', neige = '<rect width="64" height="64" fill="#a9cdea"/><rect y="52" width="64" height="12" fill="#fff"/>';
+const table = '<rect width="64" height="64" fill="#f7e9cf"/><rect y="52" width="64" height="12" fill="#c98d52"/>', trait = 'stroke="#5b3a1c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+const bougie = h => table + `<rect x="25" y="${52 - h}" width="14" height="${h}" fill="#e5749b" ${trait}/><path d="M32 ${52 - h}v-4" ${trait}/><path d="M32 ${35 - h}c6 7 5 13 0 13s-6-6 0-13z" fill="#f9a93a"/>`;
+const boule = (y, r) => `<circle cx="32" cy="${y}" r="${r}" fill="#fff" stroke="#6f8fae" stroke-width="2"/>`;
+const oeuf = '<path d="M32 14c10 0 16 16 16 24s-7 15-16 15-16-7-16-15 6-24 16-24z" fill="#fff6e3" ' + trait + '/>';
+const HISTOIRES = {
+  fleur: [terre + '<ellipse cx="32" cy="54" rx="5" ry="3.500" fill="#f3dfb8"/>', terre + '<path d="M32 46v-8M32 40c-5 0-7-3-7-6 5 0 7 2 7 6zM32 38c4 0 6-3 6-6-4 0-6 2-6 6z" fill="#62ab4b" stroke="#2c6426" stroke-width="2"/>',
+    terre + '<path d="M32 46V20M32 40c-8 0-11-4-12-9 8 0 12 3 12 9zM32 34c7 0 10-4 11-8-7 0-11 2-11 8z" fill="#62ab4b" stroke="#2c6426" stroke-width="2.500"/><ellipse cx="32" cy="17" rx="4" ry="6" fill="#93cc63"/>',
+    terre + '<path d="M32 46V20M32 40c-8 0-11-4-12-9 8 0 12 3 12 9zM32 34c7 0 10-4 11-8-7 0-11 2-11 8z" fill="#62ab4b" stroke="#2c6426" stroke-width="2.500"/>' + ronds('#d8432b', 6, [[32, 7], [23, 13], [41, 13], [26, 22], [38, 22]]) + '<circle cx="32" cy="15" r="5" fill="#f4b932"/>'],
+  poussin: [table + oeuf, table + oeuf + `<path d="M17 36l6-5 5 6 5-6 5 6 5-5 4 4" fill="none" ${trait}/>`,
+    table + `<circle cx="32" cy="27" r="12" fill="#f9d02e" ${trait}/><circle cx="28" cy="25" r="1.800"/><circle cx="36" cy="25" r="1.800"/><path d="M29 29h6l-3 4z" fill="#f08a24"/><path d="M16 38l5-5 6 6 5-6 5 6 6-6 5 5c0 8-7 15-16 15s-16-7-16-15z" fill="#fff6e3" ${trait}/>`,
+    table + `<path d="M26 50v6M38 50v6" stroke="#f08a24" stroke-width="3"/><ellipse cx="32" cy="40" rx="16" ry="13" fill="#f9d02e" ${trait}/><circle cx="32" cy="22" r="11" fill="#f9d02e" ${trait}/><circle cx="28" cy="20" r="1.800"/><circle cx="36" cy="20" r="1.800"/><path d="M29 24h6l-3 4z" fill="#f08a24"/>`],
+  bougie: [bougie(32), bougie(23), bougie(14), bougie(5)],
+  bonhomme: [neige + boule(46, 12), neige + boule(44, 13) + boule(25, 9), neige + boule(46, 12) + boule(29, 9) + boule(15, 7),
+    neige + boule(46, 12) + boule(29, 9) + boule(15, 7) + '<path d="M22 10h20M26 9V1h12v8z" fill="#20302a" stroke="#20302a" stroke-width="2.500"/><circle cx="29" cy="14" r="1.300"/><circle cx="35" cy="14" r="1.300"/><path d="M32 16l8 2-8 1z" fill="#f08a24"/><path d="M22 28L9 20M42 28l13-8" stroke="#6b4423" stroke-width="2.500" stroke-linecap="round"/><path d="M24 22c5 3 11 3 16 0" stroke="#d8432b" stroke-width="4" fill="none"/>'],
+  pomme: (() => {
+    const p = `<path d="M32 18c-7-6-20-3-20 13 0 12 8 21 14 21 3 0 4-1 6-1s3 1 6 1c6 0 14-9 14-21 0-16-13-19-20-13z" fill="#d8432b" ${trait}/><path d="M32 18c0-6 2-9 5-12" fill="none" ${trait}/>`, b = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#f7e9cf"/>`;
+    return [table + p, table + p + b(52, 30), table + p + b(52, 26) + b(53, 40) + b(12, 34), table + `<path d="M32 18c0-6 2-9 5-12" fill="none" ${trait}/><path d="M22 16c6 4 14 4 20 0-8 12-8 22 0 34-6 3-14 3-20 0 8-12 8-22 0-34z" fill="#fff3da" ${trait}/><path d="M22 16c6 4 14 4 20 0l-2 5H24zM24 46h16l2 4c-6 3-14 3-20 0z" fill="#d8432b"/><circle cx="32" cy="33" r="2" fill="#5b3a1c"/>`];
+  })(),
+};
+const etapes = n => n === 3 ? [0, un([1, 2]), 3] : [0, 1, 2, 3];
+const TEMPS = {
+  moment: {nom: 'Les moments de la journée', rang: 1, cree(N) {
+    const [bon, texte] = un(ACTIVITES);
+    /* Le soir et la nuit se ressemblent : jamais proposés ensemble. */
+    const autres = melange(cles(MOMENTS).filter(m => m !== bon && !(bon === 'le soir' && m === 'la nuit') && !(bon === 'la nuit' && m === 'le soir')));
+    const retire = autres.includes('le soir') && autres.includes('la nuit') ? un(['le soir', 'la nuit']) : null, deux = autres.filter(m => m !== retire);
+    return {texte, scene: '', lus: true, rangs: true, choix: melange([bon, ...deux.slice(0, N.n === 1 ? 1 : 2)]).map(m => ({html: mot(m, moment(m)), ok: m === bon, nom: m})),
+      corrige: () => ({liste: [], phrase: `C'est ${bon}.`})};
+  }},
+  saison: {nom: 'Les saisons', rang: 1, cree(N) {
+    const [bon, texte] = un(INDICES_SAISON), autres = melange(annee.filter(x => x !== bon));
+    return {texte, scene: '', lus: true, rangs: true, choix: melange([bon, ...autres.slice(0, N.n === 1 ? 1 : 2)]).map(x => ({html: mot(x, SAISONS[x]), ok: x === bon, nom: x})),
+      corrige: () => ({liste: [], phrase: `C'est ${bon}.`})};
+  }},
+  premier: {nom: 'Le début et la fin', rang: 1, cree(N) {
+    const h = un(cles(HISTOIRES)), debut = Math.random() < .5, es = N.n === 1 ? [0, 3] : N.n === 2 ? etapes(3) : melange([0, 1, 2, 3]).slice(0, 3).sort(), bon = debut ? es[0] : es.at(-1);
+    return {texte: debut ? "Qu'est-ce qui vient en premier ?" : "Qu'est-ce qui vient en dernier ?", scene: '', rangs: true, choix: melange(es).map(i => ({html: vignette(HISTOIRES[h][i]), ok: i === bon, nom: `image ${i + 1}`})),
+      corrige: () => ({liste: [], phrase: debut ? "C'est le début de l'histoire." : "C'est la fin de l'histoire."})};
+  }},
+  apresJour: {nom: "Le jour d'après", rang: 2, cree(N) {
+    const i = N.n === 1 ? alea(0, 5) : alea(0, 6);
+    return question7(N, i, 1, `Quel jour vient juste après ${semaine[i]} ?`, `Juste après ${semaine[i]}, c'est ${jourA(i, 1)}.`);
+  }},
+  avantJour: {nom: "Le jour d'avant", rang: 2, cree(N) {
+    const i = N.n === 1 ? alea(1, 6) : alea(0, 6);
+    return question7(N, i, -1, `Quel jour vient juste avant ${semaine[i]} ?`, `Juste avant ${semaine[i]}, c'est ${jourA(i, -1)}.`);
+  }},
+  histoire: {nom: 'Ranger une histoire', rang: 2, cree(N) {
+    const h = un(cles(HISTOIRES)), es = etapes(N.n === 1 ? 3 : 4);
+    return {texte: "Touche les images dans l'ordre de l'histoire.", scene: '', cls2: es.length === 4 ? 'deux' : 'trois', ordre: true,
+      choix: melange(es.map((e, i) => ({html: vignette(HISTOIRES[h][e]), rang: i, nom: `image ${e + 1}`}))), phrase: "Voilà l'histoire dans l'ordre."};
+  }},
+  hier: {nom: 'Hier et demain', rang: 3, cree(N) {
+    const [d, q, p] = un([[1, 'Quel jour serons-nous demain ?', 'Demain, ce sera'], [-1, 'Quel jour étions-nous hier ?', "Hier, c'était"],
+      ...(N.n === 3 ? [[2, 'Quel jour serons-nous après-demain ?', 'Après-demain, ce sera'], [-2, 'Quel jour étions-nous avant-hier ?', "Avant-hier, c'était"]] : [])]);
+    const i = N.n === 1 ? alea(1, 5) : alea(0, 6);
+    return question7(N, i, d, `Aujourd'hui, c'est ${semaine[i]}. ${q}`, `${p} ${jourA(i, d)}.`);
+  }},
+  apresSaison: {nom: "La saison d'après", rang: 3, cree(N) {
+    const i = alea(0, 3), bon = annee[(i + 1) % 4], autres = melange(annee.filter(x => x !== bon && x !== annee[i]));
+    return {texte: `Quelle saison vient juste après ${annee[i]} ?`, scene: `<div class="jours">${SAISONS[annee[i]]}<span class="trou">?</span></div>`, lus: true, rangs: true,
+      choix: melange([bon, ...autres.slice(0, N.n === 1 ? 1 : 2)]).map(x => ({html: mot(x, SAISONS[x]), ok: x === bon, nom: x})),
+      corrige: s => { s.innerHTML = `<div class="frise">${[0, 1, 2, 3].map(k => SAISONS[annee[(i + k) % 4]].replace('"vignette"', k === 1 ? '"vignette juste"' : '"vignette"')).join('')}</div>`; return {liste: [], phrase: `Juste après ${annee[i]}, c'est ${bon}.`}; }};
+  }},
+  rangerJours: {nom: 'Ranger les jours', rang: 3, cree(N) {
+    const n = N.n + 2, i = N.n === 1 ? 0 : alea(0, 7 - n);
+    return {texte: `Touche les jours dans l'ordre. Commence par ${semaine[i]}.`, scene: '', lus: true, rangs: n < 4, cls2: n < 4 ? '' : 'deux', ordre: true,
+      choix: melange(semaine.slice(i, i + n).map((j, k) => ({...choixJour(j), rang: k}))), phrase: 'Voilà les jours dans l\'ordre.'};
+  }},
+};
+
+/* ---------- Piste ---------- */
+const CASES = 12, PAS = 26, DEPART = 30;
+/* Une ligne : l'escargot avance de pierre en pierre jusqu'à sa salade. */
+const piste = () => `<svg class="piste" viewBox="0 0 400 62" role="img" aria-label="La piste de l'escargot">
+  <rect x="4" y="44" width="392" height="16" rx="8" fill="#8a5a2b"/>
+  ${Array.from({length: CASES}, (_, i) => `<ellipse class="pierre" cx="${DEPART + i * PAS}" cy="52" rx="9.5" ry="5.5" fill="#e8d3ac"/>`).join('')}
+  <use href="#salade" x="342" y="0" width="56" height="56"/>
+  <g class="pion"><g class="corps"><use href="#escargot" x="-29" y="-46" width="58" height="46"/></g></g></svg>`;
 function placer(d) {
-  const c = $('.bave'), p = c.getPointAtLength(d), q = c.getPointAtLength(Math.min(jeu.L, d + 1)), r = c.getPointAtLength(Math.max(0, d - 1));
-  $('.pion').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${q.x < r.x - .3 ? -1 : 1} 1)`);
-  c.setAttribute('stroke-dasharray', `${Math.max(0, d)} ${jeu.L + 10}`);
+  jeu.d = d;
+  $('.pion').setAttribute('transform', `translate(${DEPART + d * PAS} 53) scale(${jeu.recule ? -1 : 1} 1)`);
+  $$('.pierre').forEach((x, i) => x.setAttribute('fill', i <= d ? '#b9dc5a' : '#e8d3ac'));
 }
 function glisser(vers) {
-  const de0 = jeu.d, t0 = performance.now(), duree = calme ? 0 : Math.min(1600, 500 + Math.abs(vers - de0) * 2.5), moi = jeu;
+  const de0 = jeu.d, t0 = performance.now(), duree = calme ? 0 : Math.min(1800, 500 + Math.abs(vers - de0) * 160), moi = jeu;
+  moi.recule = vers < de0;
   return new Promise(fin => (function pasSuivant(t) {
     if (jeu !== moi) return;
     const k = duree ? Math.min(1, Math.max(0, (t - t0) / duree)) : 1;
-    moi.d = de0 + (vers - de0) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2);
-    placer(moi.d);
+    if (k === 1) moi.recule = false;
+    placer(de0 + (vers - de0) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2));
     k < 1 ? requestAnimationFrame(pasSuivant) : fin();
   })(t0));
 }
 
+/* ---------- Taille des objets ---------- */
+/* Cherche la plus grande taille qui tient dans la place libre. Les réponses gardent toutes la même taille. */
+function ajuster() {
+  for (const z of [$('.scene'), $('.choix')]) {
+    if (!z || !$('.o,.fig,.vignette,.grille,.de,.suite span', z)) continue;
+    const choix = z.matches('.choix'), boites = choix ? $$('button', z) : z.matches('.donner') ? [$('.reserve', z), $('.panier', z)] : [z];
+    const dedans = boites.map(b => [b, $$('.o,.fig,.vignette,.grille,.de,.op,.pot,.mot,.fleches,.suite span,.jours span', b)]);
+    const tient = () => dedans.every(([b, l]) => {
+      const c = b.getBoundingClientRect(), m = choix ? 9 : -1;
+      return l.every(e => { const x = e.getBoundingClientRect(); return x.left >= c.left + m && x.right <= c.right - m && x.top >= c.top + m && x.bottom <= c.bottom - m; });
+    });
+    let o = $('.motif', z) ? Math.min(110, z.clientWidth / 5.6) : $('.tas,.reserve,.dizaines', z) ? 130 : $('.suite', z) ? 150 : choix ? 180 : 340;
+    for (; o > 14; o *= .96) { z.style.setProperty('--o', o + 'px'); if (tient()) break; }
+    z.style.setProperty('--o', Math.floor(o) + 'px');
+  }
+}
+addEventListener('resize', () => jeu && ajuster());
+
 /* ---------- Partie ---------- */
 let jeu = null;
-const centre = i => (i + .5) * jeu.pas;
 
 function tirerCases(types) {
   /* Du plus simple au plus difficile, complété à 12 cases par des révisions. */
@@ -445,11 +730,11 @@ function tirerCases(types) {
   return [...base, ...plus.filter(k => k !== base.at(-1)), ...plus.filter(k => k === base.at(-1)), ...rang(3)];
 }
 function demarrer(nom, niveau) {
-  const {types: T, niveaux} = JEUX[nom], types = tirerCases(T), p = dessinePiste(types, matchMedia('(orientation:landscape)').matches ? 'haute' : 'basse');
-  jeu = {nom, niveau, N: niveaux[niveau], types, pos: 0, d: 0, L: p.L, pas: p.pas, tour: 0};
+  const {types: T, niveaux} = JEUX[nom], types = tirerCases(T);
+  jeu = {nom, niveau, N: niveaux[niveau], types, pos: 0, d: 0, tour: 0};
   (etat.niveau ||= {})[nom] = niveau; sauver();
-  $('#vue').innerHTML = `<div id="jeu">${p.svg}<section class="carte" aria-live="polite"></section></div>`;
-  jeu.d = centre(0); placer(jeu.d);
+  $('#vue').innerHTML = `<div id="jeu">${piste()}<section class="carte" aria-live="polite"></section></div>`;
+  placer(0);
   entete(true);
   poser();
 }
@@ -461,11 +746,13 @@ function poser() {
   const c = $('.carte');
   c.className = 'carte';
   c.innerHTML = `<div class="consigne"><button class="voix" aria-label="Écouter la consigne">${dessin('i-son')}</button><h2>${typo(q.texte)}</h2></div>
-    ${q.scene ? `<div class="scene ${q.cls || ''}${q.serre ? ' serre' : ''}">${q.scene}</div>` : ''}
+    ${q.scene ? `<div class="scene ${q.cls || ''}">${q.scene}</div>` : ''}
     ${q.panier ? '<button class="gros" id="valider" disabled>J\'ai fini</button>'
-      : `<div class="choix${q.rangs ? ' rangs' : ''}"${q.scene ? '' : ' style="flex:1"'}>${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>`}`;
-  $('.voix').onclick = () => { if (!moi.fini) dire(q.texte); };
-  $$('.choix button').forEach(b => b.onclick = () => repondre(q.choix[b.dataset.i].ok, b));
+      : `<div class="choix ${q.cls2 || (q.rangs ? 'rangs' : q.scene ? '' : 'seul')}">${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>${q.ordre ? '<button class="gros" id="valider" disabled>J\'ai fini</button>' : ''}`}`;
+  ajuster();
+  $('.voix').onclick = () => { if (!moi.fini) lire(moi); };
+  $$('.choix button').forEach(b => b.onclick = () => q.ordre ? numeroter(b) : repondre(q.choix[b.dataset.i].ok, b));
+  if (q.ordre) $('#valider').onclick = () => repondre($$('.choix button').every(b => +b.dataset.n === q.choix[b.dataset.i].rang + 1), null);
   if (q.panier) {
     const panier = $('.panier'), reserve = $('.reserve'), ok = $('#valider');
     $$('.scene button.o').forEach(b => b.onclick = () => {
@@ -475,7 +762,29 @@ function poser() {
     });
     ok.onclick = () => repondre(panier.children.length === q.panier, null);
   }
-  dire(q.texte);
+  lire(moi);
+}
+/* Lit la consigne puis, pour les réponses écrites, chaque réponse en la montrant. */
+async function lire(moi) {
+  const q = moi.q, tour = moi.lecture = {}, actif = () => jeu === moi && moi.q === q && !moi.fini && moi.lecture === tour;
+  $$('.choix .lu').forEach(b => b.classList.remove('lu'));
+  await dire(q.texte);
+  if (!q.lus || !etat.voix) return;
+  for (const b of $$('.choix button')) {
+    if (!actif()) return;
+    b.classList.add('lu');
+    await dire(q.choix[b.dataset.i].nom);
+    b.classList.remove('lu');
+  }
+}
+/* Toucher numérote dans l'ordre ; retoucher enlève ce numéro et les suivants. */
+function numeroter(b) {
+  if (jeu.fini) return;
+  jeu.lecture = null; taire();
+  const tous = $$('.choix button'), n = +b.dataset.n;
+  if (n) tous.forEach(x => { if (+x.dataset.n >= n) delete x.dataset.n; });
+  else b.dataset.n = tous.filter(x => x.dataset.n).length + 1;
+  $('#valider').disabled = tous.some(x => !x.dataset.n);
 }
 function noter(type, ok) {
   const b = etat.bilan[type] = [...(etat.bilan[type] || []), ok ? 1 : 0].slice(-10);
@@ -488,14 +797,17 @@ async function repondre(ok, bouton) {
   noter(moi.types[moi.pos], ok);
   const bon = $$('.choix button').find(b => q.choix[b.dataset.i].ok);
   $('#valider')?.remove();
+  $$('.choix .lu').forEach(b => b.classList.remove('lu'));
   if (ok) {
     bouton?.classList.add('oui', 'saute');
     son([523, 659, 784]);
+    $('.piste').classList.add('content');
     await Promise.all([dire(un(['Bravo !', 'Oui !', 'Super !', 'Bien joué !'])), attendre(700)]);
     if (jeu !== moi) return;
     moi.pos++;
+    $('.piste').classList.remove('content');
     if (moi.pos === CASES) return gagner();
-    await glisser(centre(moi.pos));
+    await glisser(moi.pos);
     if (jeu === moi) poser();
     return;
   }
@@ -507,26 +819,34 @@ async function repondre(ok, bouton) {
   b.onclick = async () => {
     if (suite) return; suite = true; taire(); b.disabled = true;
     const cible = etat.regle === 'depart' ? 0 : etat.regle === 'un' ? Math.max(0, moi.pos - 1) : moi.pos;
-    if (cible !== moi.pos) { moi.pos = cible; await glisser(centre(cible)); }
+    if (cible !== moi.pos) { moi.pos = cible; await glisser(cible); }
     if (jeu === moi) poser();
   };
   $('.carte').append(b);
+  ajuster();
   const actif = () => jeu === moi && !suite;
   await dire('Presque ! On regarde ensemble.');
   if (!actif()) return;
   bon?.classList.add('oui');
+  if (q.ordre) {
+    const c = $('.choix'); $$('button', c).forEach(b => delete b.dataset.n);
+    c.append(...$$('button', c).sort((a, b) => q.choix[a.dataset.i].rang - q.choix[b.dataset.i].rang)); c.classList.add('juste');
+    q.corrige = () => ({liste: $$('button', c), phrase: q.phrase});
+  }
   const {liste, noms, phrase} = q.corrige($('.scene') || $('.carte'), bon);
+  ajuster();
   for (const [i, e] of liste.entries()) {
     const n = noms ? noms[i] : e.dataset.n || (e.dataset.n = i + 1); e.classList.add('vu');
     await Promise.all([dire(String(n)), attendre(450)]);
     if (!actif()) return;
   }
   $('.consigne h2').innerHTML = typo(phrase);
+  ajuster();
   dire(phrase);
 }
 async function gagner() {
   const moi = jeu;
-  await glisser(moi.L);
+  await glisser(CASES);
   if (jeu !== moi) return;
   etat.salades++; sauver();
   son([523, 659, 784, 1047, 784, 1047]);
@@ -541,15 +861,19 @@ async function gagner() {
 /* ---------- Pages ---------- */
 const JEUX = {
   maths: {nom: 'Maths', titre: "La piste de l'escargot", types: MATHS, niveaux: NIVEAUX},
+  logique: {nom: 'Logique', titre: 'La piste des malins', types: LOGIQUE, niveaux: {
+    1: {n: 1, nom: 'Facile', note: 'Formes et suites simples'}, 2: {n: 2, nom: 'Moyen', note: 'Familles et tableaux'}, 3: {n: 3, nom: 'Difficile', note: 'Plusieurs indices à la fois'}}},
+  temps: {nom: 'Temps', titre: 'La piste du temps', types: TEMPS, niveaux: {
+    1: {n: 1, nom: 'Facile', note: 'Avec la semaine sous les yeux'}, 2: {n: 2, nom: 'Moyen', note: 'Les jours de mémoire'}, 3: {n: 3, nom: 'Difficile', note: 'Avant-hier et après-demain'}}},
 };
 const TYPES = Object.assign({}, ...Object.values(JEUX).map(j => j.types));
 function menu(nom) {
-  const J = JEUX[nom], p = dessinePiste(tirerCases(J.types), 'basse');
-  $('#vue').innerHTML = `<div class="accueil"><h1>${J.titre}</h1><div class="affiche">${p.svg}</div>
+  const J = JEUX[nom];
+  $('#vue').innerHTML = `<div class="accueil"><h1>${J.titre}</h1><div class="affiche">${piste()}</div>
     <div class="niveaux"><h2>Choisis ton niveau</h2>${Object.entries(J.niveaux).map(([k, n]) =>
       `<button class="niveau${etat.niveau?.[nom] == k ? ' dernier' : ''}" data-n="${k}"><b>${n.nom}</b><small>${n.note}</small><span class="force" aria-hidden="true">${dessin('escargot').repeat(k)}</span></button>`).join('')}</div>
     ${etat.salades ? `<p class="salades">${dessin('salade')} ${etat.salades} salade${etat.salades > 1 ? 's' : ''} mangée${etat.salades > 1 ? 's' : ''}</p>` : ''}</div>`;
-  jeu = {L: p.L}; placer(p.pas / 2); jeu = null;
+  jeu = {}; placer(0); jeu = null;
   $$('.niveau').forEach(b => b.onclick = () => { location.hash = nom + '/' + b.dataset.n; });
 }
 const ONGLETS = {
@@ -561,13 +885,13 @@ const ONGLETS = {
 };
 function reglages() {
   const radio = (v, t) => `<label><input type="radio" name="regle" value="${v}"${etat.regle === v ? ' checked' : ''}>${t}</label>`;
-  const lignes = Object.entries(TYPES).filter(([k]) => etat.bilan[k]?.length).map(([k, t]) => {
+  const lignes = Object.values(JEUX).map(J => { const l = Object.entries(J.types).filter(([k]) => etat.bilan[k]?.length).map(([k, t]) => {
     const b = etat.bilan[k], r = b.reduce((x, y) => x + y, 0);
     return `<tr><td>${t.nom}</td><td>${r} sur ${b.length}${b.length >= 5 ? (r / b.length >= .8 ? ', acquis' : ', à revoir') : ''}</td></tr>`;
-  }).join('');
+  }).join(''); return l && `<tr><th colspan="2">${J.nom}</th></tr>${l}`; }).join('');
   $('#vue').innerHTML = `<div class="reglages"><h1>Réglages pour les parents</h1>
     <fieldset><legend>Quand la réponse est fausse</legend>
-      ${radio('un', "L'escargot recule d'une case")}${radio('depart', 'Il retourne au départ')}${radio('reste', 'Il reste sur sa case')}</fieldset>
+      ${radio('un', "L'escargot recule d'une pierre")}${radio('depart', 'Il retourne au départ')}${radio('reste', 'Il reste sur place')}</fieldset>
     <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset>
     <section><h2>Réussite par notion</h2>
       ${lignes ? `<table><tr><th>Notion</th><th>10 dernières réponses</th></tr>${lignes}</table>` : '<p>Le bilan apparaîtra ici après la première partie.</p>'}
@@ -584,7 +908,8 @@ function reglages() {
 function entete(dedans) {
   $('#bRetour').hidden = !dedans;
   const cle = location.hash.slice(1).split('/')[0] || 'maths';
-  $('#onglets').innerHTML = Object.entries(ONGLETS).map(([k, o]) => `<button data-k="${k}"${k === cle ? ' aria-current="page"' : ''}>${o.nom}</button>`).join('');
+  /* Pendant une partie, seul l'onglet en cours reste affiché : moins de fausses touches. */
+  $('#onglets').innerHTML = Object.entries(ONGLETS).filter(([k]) => !dedans || k === cle).map(([k, o]) => `<button data-k="${k}"${k === cle ? ' aria-current="page"' : ''}>${o.nom}</button>`).join('');
   $$('#onglets button').forEach(b => b.onclick = () => { if (location.hash === '#' + b.dataset.k) aller(); else location.hash = b.dataset.k; });
 }
 function aller() {
@@ -601,6 +926,7 @@ $('#bRetour').onclick = () => { location.hash = dernierOnglet; };
 $('#bReglages').onclick = () => { location.hash = 'reglages'; };
 addEventListener('hashchange', aller);
 addEventListener('pagehide', taire);
+document.fonts?.ready.then(() => jeu && ajuster());
 aller();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
