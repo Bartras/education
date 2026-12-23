@@ -9,7 +9,7 @@ Quelques mots passent mieux réécrits à la main avant l'enregistrement : « di
 import difflib, json, os, re, subprocess, sys
 import numpy as np, sherpa_onnx as so
 
-VOIX, VITESSE = 1, .85
+VOIX, VITESSE = 1, .55
 D, W = sys.argv[2] + '/', sys.argv[3] + '/small-'
 N = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt'.split()
 for d in ('vingt', 'trente'):
