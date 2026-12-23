@@ -54,6 +54,11 @@ main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px;padding-botto
 .niveau .force{grid-column:2;grid-row:1/3;display:flex}
 .niveau .force svg{width:34px;height:27px;margin-left:-4px}
 .niveau.dernier{background:var(--bave)}
+.profil{align-self:flex-end;min-height:48px;padding:4px 16px;border-radius:24px;background:var(--papier);border:3px solid var(--sapin)}
+.profil span{text-decoration:underline;margin-left:6px}
+.niveau.qui{min-height:132px}
+.niveau.qui b{font-size:2.25rem}
+.niveau.qui svg{width:104px;height:92px}
 .salades{display:flex;align-items:center;gap:8px;font-weight:700}
 .salades svg{width:36px;height:36px}
 
@@ -192,6 +197,10 @@ td,th{text-align:left;padding:8px 4px;border-bottom:2px solid var(--pre2);font-w
 th{font-weight:700}
 td:last-child,th:last-child{text-align:right;white-space:nowrap}
 th[colspan]{text-align:left}
+.reglages section{display:flex;flex-direction:column;gap:8px}
+ol{margin:0;padding-left:1.4em}
+#relier{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#code{flex:1 1 220px;width:auto;height:56px;padding:0 14px;font:inherit;border:3px solid var(--sapin);border-radius:14px;background:var(--papier)}
 .note{color:#3d5247;font-size:1rem}
 .lien{text-decoration:underline;min-height:44px;align-self:flex-start}
 @media (prefers-reduced-motion:reduce){.saute,.content .corps{animation:none}}
@@ -243,11 +252,85 @@ const typo = s => s.replace(/ ([?!])/g, '\u00a0$1').replace(/\S+-t-il/g, '<span 
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* Le stockage est commun à tous les sites bartras.github.io : clé propre à ce site. */
-const CLE = 'escargot-v1';
-const etat = Object.assign({voix: true, regle: 'un', salades: 0, bilan: {}}, (() => {
+const CLE = 'escargot-v1', JOUEURS = {enfant: 'Enfant', parent: 'Parent'};
+/* Un joueur : bilan {notion: [[instant, juste], …]} (10 dernières réponses), salades {appareil: nombre}, niveau {onglet: [numéro, instant]},
+   efface : instant du dernier effacement. Cette forme permet de réunir deux appareils sans rien perdre ni compter deux fois. */
+const neuf = () => ({bilan: {}, salades: {}, niveau: {}, efface: 0});
+const etat = Object.assign({voix: true, regle: 'un'}, (() => {
   try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; }
 })());
+etat.appareil ||= Math.random().toString(36).slice(2, 10);
+if (!etat.profils) {
+  /* Avant les profils, tout était dans un seul bilan : il revient à l'enfant. */
+  const e = neuf(), t = Date.now();
+  for (const [k, b] of Object.entries(etat.bilan || {})) e.bilan[k] = b.map((ok, i) => [t - b.length + i, ok]);
+  if (etat.salades) e.salades[etat.appareil] = etat.salades;
+  for (const [k, n] of Object.entries(etat.niveau || {})) e.niveau[k] = [n, t];
+  etat.profils = {enfant: e, parent: neuf()};
+  delete etat.bilan; delete etat.salades; delete etat.niveau;
+}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
+sauver();
+let profil = null;
+const joueur = () => etat.profils[profil];
+const salades = () => Object.values(joueur().salades).reduce((a, b) => a + b, 0);
+
+/* ---------- Bilan partagé entre appareils ----------
+   Le bilan est rangé dans un gist secret du compte GitHub de la famille. Le code d'accès est saisi dans les réglages
+   et reste sur l'appareil : il ne doit jamais figurer dans ce dépôt, qui est public. */
+const GIST = 'escargot-bilan.json', API = 'https://api.github.com/gists';
+const plusGrand = (a = {}, b = {}) => { const r = {...a}; for (const k in b) r[k] = Math.max(r[k] || 0, b[k]); return r; };
+function reunir(a, b) {
+  const r = {bilan: {}, salades: plusGrand(a.salades, b.salades), niveau: {...a.niveau}, efface: Math.max(a.efface || 0, b.efface || 0)};
+  for (const k of new Set([...Object.keys(a.bilan || {}), ...Object.keys(b.bilan || {})].sort())) {
+    const l = [...new Map([...(a.bilan?.[k] || []), ...(b.bilan?.[k] || [])].map(x => [x[0], x])).values()]
+      .filter(x => x[0] > r.efface).sort((x, y) => x[0] - y[0]).slice(-10);
+    if (l.length) r.bilan[k] = l;
+  }
+  for (const k in b.niveau) if (!(r.niveau[k]?.[1] >= b.niveau[k][1])) r.niveau[k] = b.niveau[k];
+  return r;
+}
+const reunirTous = d => Object.fromEntries(Object.keys(JOUEURS).map(k => [k, reunir(etat.profils[k], d?.[k] || neuf())]));
+/* Texte indépendant de l'ordre des clés, pour savoir si quelque chose a changé. */
+const texteDe = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x < y ? -1 : 1)) : v);
+async function github(url, method = 'GET', corps) {
+  const r = await fetch(url, {method, cache: 'no-store', body: corps && JSON.stringify(corps), signal: AbortSignal.timeout?.(15000),
+    headers: {Authorization: 'Bearer ' + etat.lien.jeton, Accept: 'application/vnd.github+json', ...(corps && {'Content-Type': 'application/json'})}});
+  if (!r.ok) throw Object.assign(Error('GitHub ' + r.status), {statut: r.status});
+  return r.json();
+}
+const fichier = () => ({files: {[GIST]: {content: texteDe({profils: etat.profils, appareils: etat.lien.appareils || [etat.appareil]})}}});
+async function echanger() {
+  const lien = etat.lien;
+  if (!lien.gist) {
+    /* Le plus ancien : si deux appareils en ont créé un chacun, ils finissent par choisir le même. */
+    const l = (await github(API + '?per_page=100')).filter(g => g.files[GIST]).sort((a, b) => a.created_at < b.created_at ? -1 : 1);
+    lien.gist = l.length ? l[0].id : (await github(API, 'POST', {description: "Bilan de la piste de l'escargot", public: false, ...fichier()})).id;
+  }
+  let loin;
+  try { loin = await github(API + '/' + lien.gist); }
+  catch (e) { if (e.statut === 404) lien.gist = null; throw e; }
+  let d; try { d = JSON.parse(loin.files[GIST].content); } catch { d = null; }
+  if (etat.lien !== lien) return;
+  const avant = texteDe(etat.profils);
+  etat.profils = reunirTous(d?.profils);
+  lien.appareils = [...new Set([...(d?.appareils || []), etat.appareil])].sort();
+  lien.neuf = texteDe(etat.profils) !== avant;
+  if (texteDe({profils: etat.profils, appareils: lien.appareils}) !== texteDe(d)) await github(API + '/' + lien.gist, 'PATCH', fichier());
+}
+let enCours = null, encore = false, minuterie;
+function synchro() {
+  clearTimeout(minuterie);
+  if (!etat.lien) return;
+  if (enCours) { encore = true; return enCours; }
+  const lien = etat.lien;
+  return enCours = echanger().then(() => { lien.vu = Date.now(); lien.erreur = null; }, e => { lien.erreur = e.statut || 'reseau'; }).then(() => {
+    enCours = null; sauver();
+    if (encore) { encore = false; return synchro(); }
+    if (!jeu && profil) rafraichir(lien.neuf);
+  });
+}
+const synchroBientot = () => { clearTimeout(minuterie); minuterie = setTimeout(synchro, 4000); };
 
 /* ---------- Voix et sons ---------- */
 /* Phrases enregistrées (voix/*.mp3, créées par outils/) ; la voix de l'appareil ne sert que si un fichier manque. */
@@ -733,7 +816,7 @@ function tirerCases(types) {
 function demarrer(nom, niveau) {
   const {types: T, niveaux} = JEUX[nom], types = tirerCases(T);
   jeu = {nom, niveau, N: niveaux[niveau], types, pos: 0, d: 0, tour: 0};
-  (etat.niveau ||= {})[nom] = niveau; sauver();
+  joueur().niveau[nom] = [niveau, Date.now()]; sauver();
   $('#vue').innerHTML = `<div id="jeu">${piste()}<section class="carte" aria-live="polite"></section></div>`;
   placer(0);
   entete(true);
@@ -788,8 +871,8 @@ function numeroter(b) {
   $('#valider').disabled = tous.some(x => !x.dataset.n);
 }
 function noter(type, ok) {
-  const b = etat.bilan[type] = [...(etat.bilan[type] || []), ok ? 1 : 0].slice(-10);
-  sauver(); return b;
+  const j = joueur(), b = j.bilan[type] = [...(j.bilan[type] || []), [Date.now(), ok ? 1 : 0]].slice(-10);
+  sauver(); synchroBientot(); return b;
 }
 async function repondre(ok, bouton) {
   const moi = jeu, q = moi.q;
@@ -849,7 +932,7 @@ async function gagner() {
   const moi = jeu;
   await glisser(CASES);
   if (jeu !== moi) return;
-  etat.salades++; sauver();
+  const s = joueur().salades; s[etat.appareil] = (s[etat.appareil] || 0) + 1; sauver(); synchro();
   son([523, 659, 784, 1047, 784, 1047]);
   const c = $('.carte');
   c.className = 'carte fin';
@@ -869,42 +952,81 @@ const JEUX = {
 };
 const TYPES = Object.assign({}, ...Object.values(JEUX).map(j => j.types));
 function menu(nom) {
-  const J = JEUX[nom];
-  $('#vue').innerHTML = `<div class="accueil"><h1>${J.titre}</h1><div class="affiche">${piste()}</div>
+  const J = JEUX[nom], n = salades(), dernier = joueur().niveau[nom]?.[0];
+  $('#vue').innerHTML = `<div class="accueil">${etiquette()}<h1>${J.titre}</h1><div class="affiche">${piste()}</div>
     <div class="niveaux"><h2>Choisis ton niveau</h2>${Object.entries(J.niveaux).map(([k, n]) =>
-      `<button class="niveau${etat.niveau?.[nom] == k ? ' dernier' : ''}" data-n="${k}"><b>${n.nom}</b><small>${n.note}</small><span class="force" aria-hidden="true">${dessin('escargot').repeat(k)}</span></button>`).join('')}</div>
-    ${etat.salades ? `<p class="salades">${dessin('salade')} ${etat.salades} salade${etat.salades > 1 ? 's' : ''} mangée${etat.salades > 1 ? 's' : ''}</p>` : ''}</div>`;
+      `<button class="niveau${dernier == k ? ' dernier' : ''}" data-n="${k}"><b>${n.nom}</b><small>${n.note}</small><span class="force" aria-hidden="true">${dessin('escargot').repeat(k)}</span></button>`).join('')}</div>
+    ${n ? `<p class="salades">${dessin('salade')} ${n} salade${n > 1 ? 's' : ''} mangée${n > 1 ? 's' : ''}</p>` : ''}</div>`;
   jeu = {}; placer(0); jeu = null;
+  $('#bProfil').onclick = changer;
   $$('.niveau').forEach(b => b.onclick = () => { location.hash = nom + '/' + b.dataset.n; });
+}
+const etiquette = () => `<button class="profil" id="bProfil"><b>${JOUEURS[profil]}</b> <span>Changer</span></button>`;
+const changer = () => { profil = null; aller(); };
+function choixProfil() {
+  $('#vue').innerHTML = `<div class="accueil"><h1>Qui joue ?</h1><div class="niveaux">
+    <button class="niveau qui" data-p="enfant"><b>Enfant</b>${dessin('escargot')}</button>
+    <button class="niveau qui" data-p="parent"><b>Parent</b>${dessin('salade')}</button></div></div>`;
+  $$('.qui').forEach(b => b.onclick = () => { profil = b.dataset.p; aller(); });
 }
 const ONGLETS = {
   ...Object.fromEntries(Object.entries(JEUX).map(([k, j]) => [k, {nom: j.nom, page: () => menu(k)}])),
   lecture: {nom: 'Lecture', page() {
-    $('#vue').innerHTML = `<div class="accueil"><svg style="width:min(60%,240px);aspect-ratio:80/64"><use href="#escargot"/></svg>
+    $('#vue').innerHTML = `<div class="accueil">${etiquette()}<svg style="width:min(60%,240px);aspect-ratio:80/64"><use href="#escargot"/></svg>
       <h1>L'escargot arrive</h1><p>Les jeux de lecture ne sont pas encore prêts.</p></div>`;
+    $('#bProfil').onclick = changer;
   }},
 };
 function reglages() {
   const radio = (v, t) => `<label><input type="radio" name="regle" value="${v}"${etat.regle === v ? ' checked' : ''}>${t}</label>`;
-  const lignes = Object.values(JEUX).map(J => { const l = Object.entries(J.types).filter(([k]) => etat.bilan[k]?.length).map(([k, t]) => {
-    const b = etat.bilan[k], r = b.reduce((x, y) => x + y, 0);
+  const tableau = p => { const B = etat.profils[p].bilan, lignes = Object.values(JEUX).map(J => { const l = Object.entries(J.types).filter(([k]) => B[k]?.length).map(([k, t]) => {
+    const b = B[k], r = b.reduce((x, y) => x + y[1], 0);
     return `<tr><td>${t.nom}</td><td>${r} sur ${b.length}${b.length >= 5 ? (r / b.length >= .8 ? ', acquis' : ', à revoir') : ''}</td></tr>`;
   }).join(''); return l && `<tr><th colspan="2">${J.nom}</th></tr>${l}`; }).join('');
+    return `<section><h2>Profil ${JOUEURS[p].toLowerCase()} : réussite par notion</h2>${lignes ? `<table><tr><th>Notion</th><th>10 dernières réponses</th></tr>${lignes}</table>
+      <button class="lien raz" data-p="${p}">Effacer ce bilan</button>` : '<p>Le bilan apparaîtra ici après la première partie.</p>'}</section>`; };
   $('#vue').innerHTML = `<div class="reglages"><h1>Réglages pour les parents</h1>
+    ${tableau('enfant')}${tableau('parent')}
+    <p class="note">« Acquis » veut dire au moins 4 réponses justes sur 5.</p>
+    <section id="partage"></section>
     <fieldset><legend>Quand la réponse est fausse</legend>
       ${radio('un', "L'escargot recule d'une pierre")}${radio('depart', 'Il retourne au départ')}${radio('reste', 'Il reste sur place')}</fieldset>
-    <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset>
-    <section><h2>Réussite par notion</h2>
-      ${lignes ? `<table><tr><th>Notion</th><th>10 dernières réponses</th></tr>${lignes}</table>` : '<p>Le bilan apparaîtra ici après la première partie.</p>'}
-      <p class="note">« Acquis » veut dire au moins 4 réponses justes sur 5. Le bilan reste sur cet appareil.</p>
-      ${lignes ? '<button class="lien" id="raz">Effacer le bilan</button>' : ''}</section></div>`;
+    <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset></div>`;
   $$('[name=regle]').forEach(r => r.onchange = () => { etat.regle = r.value; sauver(); });
   $('#cVoix').onchange = e => { etat.voix = e.target.checked; sauver(); };
-  const raz = $('#raz');
-  if (raz) raz.onclick = () => {
-    if (!raz.dataset.sur) { raz.dataset.sur = 1; raz.textContent = 'Toucher encore pour tout effacer'; return; }
-    etat.bilan = {}; sauver(); reglages();
+  $$('.raz').forEach(b => b.onclick = () => {
+    if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Toucher encore pour tout effacer'; return; }
+    const j = etat.profils[b.dataset.p]; j.bilan = {}; j.efface = Date.now(); sauver(); synchro(); reglages();
+  });
+  partage();
+}
+/* Un code par appareil : rien à recopier du téléphone vers l'ordinateur. */
+const adresseCode = () => 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
+  name: 'Escargot ' + (matchMedia('(pointer:coarse)').matches ? 'mobile ' : 'ordinateur ') + etat.appareil.slice(0, 4), expires_in: 'none', gists: 'write'});
+function partage() {
+  const l = etat.lien, quand = l?.vu && new Date(l.vu).toLocaleString('fr-FR', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
+  const erreur = l?.erreur && (l.erreur === 'reseau' ? 'Pas de connexion pour le moment. Le bilan sera envoyé plus tard.'
+    : l.erreur === 401 ? "GitHub n'accepte plus ce code. Arrête le partage ici, puis colle un nouveau code."
+    : l.erreur === 403 || l.erreur === 404 ? "GitHub refuse l'accès. Vérifie que le code a bien l'autorisation « Gists » en écriture."
+    : `GitHub ne répond pas comme prévu (erreur ${l.erreur}). Nouvel essai à la prochaine partie.`);
+  $('#partage').innerHTML = `<h2>Même bilan sur le téléphone et l'ordinateur</h2>` + (l ? `
+    <p role="status">${erreur || (!l.vu ? 'Connexion en cours…' : `Bilan partagé, à jour le ${quand}. ` + (l.appareils.length > 1 ? `${l.appareils.length} appareils reliés.` : "C'est le seul appareil relié : fais la même chose sur l'autre."))}</p>
+    <button class="lien" id="delier">Arrêter le partage sur cet appareil</button>` : `
+    <p>À faire une fois sur chaque appareil, avec ton compte GitHub.</p>
+    <ol><li><a href="${adresseCode()}" target="_blank" rel="noopener">Ouvrir la page GitHub</a>, déjà remplie. Touche « Generate token » en bas, puis copie le code.</li>
+      <li><label for="code">Colle le code ici :</label></li></ol>
+    <form id="relier"><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="gros">Relier</button></form>
+    <p class="note">Le code ne donne accès qu'à tes gists GitHub. Il reste sur cet appareil.</p>`);
+  if (l) $('#delier').onclick = () => { delete etat.lien; sauver(); partage(); };
+  else $('#relier').onsubmit = e => {
+    e.preventDefault();
+    etat.lien = {jeton: $('#code').value.trim()}; sauver(); partage(); synchro();
   };
+}
+/* Après un échange : les chiffres à l'écran sont remis à jour, sauf si un code est en train d'être saisi. */
+function rafraichir(neuf) {
+  if ($('#partage')) { if (!$('#code')) { const y = scrollY; reglages(); scrollTo(0, y); } }
+  else if (neuf && $('#bProfil')) aller();
 }
 function entete(dedans) {
   $('#bRetour').hidden = !dedans;
@@ -915,6 +1037,8 @@ function entete(dedans) {
 }
 function aller() {
   taire(); jeu = null; scrollTo(0, 0);
+  $('header').hidden = !profil;
+  if (!profil) return choixProfil();
   const [cle, niveau] = location.hash.slice(1).split('/');
   if (cle === 'reglages') { entete(true); return reglages(); }
   if (JEUX[cle]?.niveaux[niveau]) return demarrer(cle, +niveau);
@@ -925,10 +1049,19 @@ function aller() {
 let dernierOnglet = 'maths';
 $('#bRetour').onclick = () => { location.hash = dernierOnglet; };
 $('#bReglages').onclick = () => { location.hash = 'reglages'; };
-addEventListener('hashchange', aller);
+addEventListener('hashchange', () => { aller(); if (etat.lien && !jeu) synchro(); });
+addEventListener('online', synchro);
+/* Au retour après une longue pause, on redemande qui joue : le téléphone a pu changer de mains. */
+let cacheDepuis = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { cacheDepuis = Date.now(); return synchro(); }
+  if (!jeu && !$('#partage') && Date.now() - cacheDepuis > 15 * 60000) changer();
+  synchro();
+});
 addEventListener('pagehide', taire);
 document.fonts?.ready.then(() => jeu && ajuster());
 aller();
+synchro();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

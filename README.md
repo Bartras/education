@@ -25,7 +25,9 @@ Neuf types de questions : moments de la journée, saisons, début et fin, jour d
 
 ## Règles communes
 
-Après une erreur, la bonne réponse est expliquée à l'écran, puis l'escargot recule d'une pierre. Les réglages (en haut à droite) permettent de choisir « retour au départ » ou « reste sur place », de couper le son et de voir la réussite par notion. Tout reste sur l'appareil.
+Après une erreur, la bonne réponse est expliquée à l'écran, puis l'escargot recule d'une pierre. Les réglages (en haut à droite) permettent de choisir « retour au départ » ou « reste sur place », de couper le son et de voir la réussite par notion. À l'ouverture, on choisit le profil enfant ou parent : chacun a son bilan.
+
+Le bilan reste sur l'appareil, sauf si le partage est activé dans les réglages : il est alors rangé dans un gist secret du compte GitHub de la famille. Le code d'accès (jeton limité aux gists) est saisi sur chaque appareil et ne doit jamais être mis dans ce dépôt public.
 
 ## Pour les développeurs
 
