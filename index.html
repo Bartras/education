@@ -102,10 +102,6 @@ main:has(#jeu){padding:8px 10px 12px;max-width:1200px}
 .pot.leve{width:auto;height:auto;min-width:0;min-height:0;flex:0 1 auto}
 .pot.leve>svg{display:none}
 .pot.leve .tas{max-width:none}
-button.o{padding:0}
-.scene.donner{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
-.panier,.reserve{flex:1 1 0;min-height:0;max-width:none;padding:6px;display:flex;flex-wrap:wrap;gap:calc(var(--o)*.12);justify-content:center;align-content:center}
-.panier{border:4px solid #8a5a2b;border-top-style:dashed;border-radius:12px 12px 32px 32px;background:#f3dfb8}
 
 .choix{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:12px;flex:none;height:clamp(104px,20dvh,200px)}
 .choix.seul{margin:auto 0;height:clamp(140px,32dvh,300px)}
@@ -127,10 +123,6 @@ button.o{padding:0}
 .choix .oui::before{content:"✓";background:#2d7a3e}
 .choix .non::before{content:"✕";background:var(--tomate)}
 .choix button.lu{background:var(--bave);outline:5px solid var(--miel)}
-.choix button[data-n]::after{content:attr(data-n);position:absolute;right:-4px;top:-8px;width:40px;height:40px;border-radius:50%;background:var(--nombre);
-  color:#fff;font-weight:700;font-size:1.5rem;line-height:40px;text-align:center;z-index:2}
-.choix.rangs button[data-n]::after{right:10px;top:50%;margin-top:-20px}
-.choix.juste button{background:var(--bave)}
 
 /* Logique et Temps */
 .fig{overflow:visible;width:var(--o);height:var(--o);flex:none}
@@ -156,6 +148,7 @@ button.o{padding:0}
 .semaine .juste{border:4px solid var(--nombre);transform:scale(1.12)}
 .jours{display:flex;gap:10px;align-items:center;justify-content:center}
 .jours span{border-radius:14px;padding:10px 18px;font-size:1.75rem;font-weight:700;border:4px solid var(--sapin)}
+.jours.trois span{font-size:clamp(1.1rem,5.2vw,1.75rem);padding:10px clamp(6px,2.4vw,18px)}
 .jours .trou{border-style:dashed;color:var(--doux);background:#fff}
 .vignette{width:var(--o);height:var(--o);flex:none;border-radius:12px}
 .frise{display:flex;gap:6px;justify-content:center;width:100%}
@@ -179,7 +172,7 @@ button.o{padding:0}
   #jeu{min-height:250px}.piste{max-height:44px}
   .carte:not(.fin){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}
   .consigne,.gros{grid-column:1/-1;justify-self:center;width:100%}.scene,.choix{height:auto!important;margin:0 0 5px!important}
-  .carte>.choix:nth-child(2),.scene.donner{grid-column:1/-1}.scene.donner{flex-direction:row}
+  .carte>.choix:nth-child(2){grid-column:1/-1}
 }
 @media (min-width:600px) and (orientation:landscape){
   .accueil{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;align-items:center}
@@ -394,10 +387,10 @@ function son(notes) {
 /* ---------- Niveaux de maths ---------- */
 /* choix : réponses proposées ; suite : nombres des questions « avant / après » ; les autres sont des quantités [min, max]. */
 const NIVEAUX = {
-  1: {nom: 'Facile', note: "Nombres jusqu'à 5", choix: 2, compte: [2, 5], groupe: [2, 5], total: [3, 5], donner: [2, 5], des: 1, suite: [2, 10]},
-  2: {nom: 'Moyen', note: "Nombres jusqu'à 10", choix: 3, compte: [4, 10], groupe: [3, 9], total: [5, 10], donner: [4, 10], des: 2, suite: [3, 20]},
-  3: {nom: 'Difficile', note: "Nombres jusqu'à 20", choix: 3, compte: [10, 20], groupe: [6, 12], total: [8, 14], donner: [8, 12], des: 2, suite: [9, 20], grands: true},
-  4: {nom: 'Champion', note: "Nombres jusqu'à 40", choix: 3, compte: [21, 30], groupe: [8, 12], total: [12, 20], donner: [11, 15], des: 3, suite: [19, 40], grands: true},
+  1: {nom: 'Facile', note: "Nombres jusqu'à 5", choix: 2, compte: [2, 5], groupe: [2, 5], total: [3, 5], des: 1, suite: [2, 10]},
+  2: {nom: 'Moyen', note: "Nombres jusqu'à 10", choix: 3, compte: [4, 10], groupe: [3, 9], total: [5, 10], des: 2, suite: [3, 20]},
+  3: {nom: 'Difficile', note: "Nombres jusqu'à 20", choix: 3, compte: [10, 20], groupe: [6, 12], total: [8, 14], des: 2, suite: [9, 20], grands: true},
+  4: {nom: 'Champion', note: "Nombres jusqu'à 40", choix: 3, compte: [21, 30], groupe: [8, 12], total: [12, 20], des: 3, suite: [19, 40], grands: true},
 };
 
 /* ---------- Dessins ---------- */
@@ -478,18 +471,6 @@ const MATHS = {
     const ns = [0, 1, 2, 3].map(k => a + k * pas), carte = cache => `<div class="suite">${ns.map((n, k) => k !== i ? `<span>${n}</span>` : cache ? '<span class="trou">?</span>' : `<span class="juste">${n}</span>`).join('')}</div>`;
     return {texte: 'Quel nombre manque ?', scene: carte(true), choix: chiffres(ns[i], N.choix, ns.filter((_, k) => k !== i)),
       corrige: s => { s.innerHTML = carte(); return {liste: $$('span', s), noms: ns, phrase: `Il manquait ${ns[i]}.`}; }};
-  }},
-  donner: {nom: 'Donner une quantité', rang: 2, cree(N) {
-    const [o] = objets(1), n = alea(...N.donner);
-    return {texte: `Mets ${n} ${nomPluriel(o)} dans le panier.`, panier: n, choix: [], cls: 'donner',
-      scene: `<div class="panier" aria-label="Panier"></div><div class="tas reserve">${
-        Array.from({length: n + alea(2, 3)}, () => `<button class="o" aria-label="${o}">${dessin(o)}</button>`).join('')}</div>`,
-      corrige: s => {
-        const p = $('.panier', s), r = $('.reserve', s);
-        while (p.children.length > n) r.append(p.lastChild);
-        while (p.children.length < n) p.append(r.firstChild);
-        return {liste: [...p.children], phrase: `Il y en a ${n}.`};
-      }};
   }},
   manque: {nom: 'Compléter', rang: 3, cree(N) {
     const total = N.des === 3 ? 20 : N.grands ? 10 : alea(...N.total), a = alea(Math.max(1, total - 7), total - 1), m = total - a, [o] = objets(1), aide = N.des === 1;
@@ -597,11 +578,18 @@ const LOGIQUE = {
       choix: melange(propose).map(o => ({html: `<span class="o">${dessin(o)}</span>`, ok: o === bon, nom: o})),
       corrige: s => { s.innerHTML = dess(true); return {liste: [], phrase: "C'est toujours le même ordre qui recommence."}; }};
   }},
-  ranger: {nom: 'Ranger par taille', rang: 2, cree(N) {
-    const n = N.n + 2, [o] = objets(1), monte = N.n === 1 || Math.random() < .5;
-    const tailles = Array.from({length: n}, (_, i) => Math.round(30 + 66 * i / (n - 1)));
-    return {texte: monte ? 'Touche du plus petit au plus grand.' : 'Touche du plus grand au plus petit.', scene: '', cls2: n === 3 ? 'rangs' : n === 4 ? 'deux' : 'trois', ordre: true,
-      choix: melange(tailles.map((t, i) => ({html: `<span class="o" style="width:calc(var(--o)*${t / 100});height:calc(var(--o)*${t / 100})">${dessin(o)}</span>`, rang: monte ? i : n - 1 - i, nom: `taille ${i + 1}`}))), phrase: "Voilà, c'est dans l'ordre."};
+  rangee: {nom: 'Ranger par taille', rang: 2, cree(N) {
+    const n = N.n + 2, [o] = objets(1), monte = N.n === 1 || Math.random() < .5, bon = [...Array(n).keys()];
+    if (!monte) bon.reverse();
+    /* Les mauvaises rangées ont deux objets échangés ; au niveau Difficile, l'une est rangée dans l'autre sens. */
+    const tous = N.n === 3 ? [bon, [...bon].reverse()] : [bon];
+    while (tous.length < (N.n === 1 ? 2 : 3)) {
+      const x = [...bon], [i, j] = melange([...bon.keys()]); [x[i], x[j]] = [x[j], x[i]];
+      if (!tous.some(t => t.join() === x.join() || t.join() === [...x].reverse().join())) tous.push(x);
+    }
+    const rangee = t => t.map(i => { const c = `calc(var(--o)*${(.3 + .66 * i / (n - 1)).toFixed(2)})`; return `<span class="o" style="width:${c};height:${c}">${dessin(o)}</span>`; }).join('');
+    return {texte: monte ? 'Où est-ce rangé du plus petit au plus grand ?' : 'Où est-ce rangé du plus grand au plus petit ?', scene: '', rangs: true,
+      choix: melange(tous).map(t => ({html: rangee(t), ok: t === bon, nom: 'tailles ' + t.map(i => i + 1).join(' ')})), corrige: () => ({liste: [], phrase: "Voilà, c'est dans l'ordre."})};
   }},
   grille: {nom: 'Reproduire une grille', rang: 2, cree(N) {
     const k = N.n + 1, cle = x => [...x].sort().join(''), v = melange([...Array(9).keys()]).slice(0, k), vus = [cle(v)], tous = [v];
@@ -743,10 +731,12 @@ const TEMPS = {
     const i = N.n === 1 ? alea(1, 6) : alea(0, 6);
     return question7(N, i, -1, `Quel jour vient juste avant ${semaine[i]} ?`, `Juste avant ${semaine[i]}, c'est ${jourA(i, -1)}.`);
   }},
-  histoire: {nom: 'Ranger une histoire', rang: 2, cree(N) {
-    const h = un(cles(HISTOIRES)), es = etapes(N.n === 1 ? 3 : 4);
-    return {texte: "Touche les images dans l'ordre de l'histoire.", scene: '', cls2: es.length === 4 ? 'deux' : 'trois', ordre: true,
-      choix: melange(es.map((e, i) => ({html: vignette(HISTOIRES[h][e]), rang: i, nom: `image ${e + 1}`}))), phrase: "Voilà l'histoire dans l'ordre."};
+  etape: {nom: 'Suivre une histoire', rang: 2, cree(N) {
+    const h = HISTOIRES[un(cles(HISTOIRES))], d = N.n === 3 && Math.random() < .5 ? -1 : 1, i = d > 0 ? alea(0, 2) : alea(1, 3), bon = i + d;
+    const autres = melange([0, 1, 2, 3].filter(k => k !== i && k !== bon)), trou = '<span class="trou">?</span>', la = vignette(h[i]);
+    return {texte: d > 0 ? 'Que se passe-t-il juste après ?' : 'Que se passe-t-il juste avant ?', scene: `<div class="jours">${d > 0 ? la + trou : trou + la}</div>`,
+      choix: melange([bon, ...autres.slice(0, N.n === 1 ? 1 : 2)]).map(k => ({html: vignette(h[k]), ok: k === bon, nom: `image ${k + 1}`})),
+      corrige: s => { s.innerHTML = `<div class="frise">${h.map((x, k) => vignette(x).replace('"vignette"', k === bon ? '"vignette juste"' : '"vignette"')).join('')}</div>`; return {liste: [], phrase: "Voilà l'histoire dans l'ordre."}; }};
   }},
   hier: {nom: 'Hier et demain', rang: 3, cree(N) {
     const [d, q, p] = un([[1, 'Quel jour serons-nous demain ?', 'Demain, ce sera'], [-1, 'Quel jour étions-nous hier ?', "Hier, c'était"],
@@ -760,10 +750,11 @@ const TEMPS = {
       choix: melange([bon, ...autres.slice(0, N.n === 1 ? 1 : 2)]).map(x => ({html: mot(x, SAISONS[x]), ok: x === bon, nom: x})),
       corrige: s => { s.innerHTML = `<div class="frise">${[0, 1, 2, 3].map(k => SAISONS[annee[(i + k) % 4]].replace('"vignette"', k === 1 ? '"vignette juste"' : '"vignette"')).join('')}</div>`; return {liste: [], phrase: `Juste après ${annee[i]}, c'est ${bon}.`}; }};
   }},
-  rangerJours: {nom: 'Ranger les jours', rang: 3, cree(N) {
-    const n = N.n + 2, i = N.n === 1 ? 0 : alea(0, 7 - n);
-    return {texte: `Touche les jours dans l'ordre. Commence par ${semaine[i]}.`, scene: '', lus: true, rangs: n < 4, cls2: n < 4 ? '' : 'deux', ordre: true,
-      choix: melange(semaine.slice(i, i + n).map((j, k) => ({...choixJour(j), rang: k}))), phrase: 'Voilà les jours dans l\'ordre.'};
+  entre: {nom: 'Le jour entre deux autres', rang: 3, cree(N) {
+    const i = N.n === 1 ? alea(1, 5) : alea(0, 6), a = jourA(i, -1), b = jourA(i, 1), bon = semaine[i], tuile = j => `<span style="background:${JOURS[j]}">${j}</span>`;
+    return {texte: `Quel jour vient entre ${a} et ${b} ?`, lus: true, rangs: true, scene: `<div class="jours trois">${tuile(a)}<span class="trou">?</span>${tuile(b)}</div>`,
+      choix: melange([bon, ...melange(semaine.filter(j => ![a, b, bon].includes(j))).slice(0, N.n === 1 ? 1 : 2)]).map(j => choixJour(j, j === bon)),
+      corrige: s => { s.innerHTML = frise7(null, bon); return {liste: [], phrase: `Entre ${a} et ${b}, c'est ${bon}.`}; }};
   }},
 };
 
@@ -797,13 +788,13 @@ function glisser(vers) {
 function ajuster() {
   for (const z of [$('.scene'), $('.choix')]) {
     if (!z || !$('.o,.fig,.vignette,.grille,.de,.suite span', z)) continue;
-    const choix = z.matches('.choix'), boites = choix ? $$('button', z) : z.matches('.donner') ? [$('.reserve', z), $('.panier', z)] : [z];
+    const choix = z.matches('.choix'), boites = choix ? $$('button', z) : [z];
     const dedans = boites.map(b => [b, $$('.o,.fig,.vignette,.grille,.de,.op,.pot,.mot,.fleches,.suite span,.jours span', b)]);
     const tient = () => dedans.every(([b, l]) => {
       const c = b.getBoundingClientRect(), m = choix ? 9 : -1;
       return l.every(e => { const x = e.getBoundingClientRect(); return x.left >= c.left + m && x.right <= c.right - m && x.top >= c.top + m && x.bottom <= c.bottom - m; });
     });
-    let o = $('.motif', z) ? Math.min(110, z.clientWidth / 5.6) : $('.tas,.reserve,.dizaines', z) ? 130 : $('.suite', z) ? 150 : choix ? 180 : 340;
+    let o = $('.motif', z) ? Math.min(110, z.clientWidth / 5.6) : $('.tas,.dizaines', z) ? 130 : $('.suite', z) ? 150 : choix ? 180 : 340;
     for (; o > 14; o *= .96) { z.style.setProperty('--o', o + 'px'); if (tient()) break; }
     z.style.setProperty('--o', Math.floor(o) + 'px');
   }
@@ -836,22 +827,12 @@ function poser() {
   const c = $('.carte');
   c.className = 'carte';
   c.innerHTML = `<div class="consigne"><button class="voix" aria-label="Écouter la consigne">${dessin('i-son')}</button><h2>${typo(q.texte)}</h2></div>
-    ${q.scene ? `<div class="scene ${q.cls || ''}">${q.scene}</div>` : ''}
-    ${q.panier ? '<button class="gros" id="valider" disabled>J\'ai fini</button>'
-      : `<div class="choix ${q.cls2 || (q.rangs ? 'rangs' : q.scene ? '' : 'seul')}">${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>${q.ordre ? '<button class="gros" id="valider" disabled>J\'ai fini</button>' : ''}`}`;
+    ${q.scene ? `<div class="scene">${q.scene}</div>` : ''}
+    <div class="choix ${q.cls2 || (q.rangs ? 'rangs' : q.scene ? '' : 'seul')}">${q.choix.map((x, i) => `<button class="${x.cls || ''}" data-i="${i}" aria-label="${x.nom}">${x.html}</button>`).join('')}</div>`;
   ajuster();
   $('.voix').onclick = () => { if (!moi.fini) lire(moi); };
-  $$('.choix button').forEach(b => b.onclick = () => q.ordre ? numeroter(b) : repondre(q.choix[b.dataset.i].ok, b));
-  if (q.ordre) $('#valider').onclick = () => repondre($$('.choix button').every(b => +b.dataset.n === q.choix[b.dataset.i].rang + 1), null);
-  if (q.panier) {
-    const panier = $('.panier'), reserve = $('.reserve'), ok = $('#valider');
-    $$('.scene button.o').forEach(b => b.onclick = () => {
-      if (moi.fini) return;
-      (b.parentNode === panier ? reserve : panier).append(b);
-      ok.disabled = !panier.children.length;
-    });
-    ok.onclick = () => repondre(panier.children.length === q.panier, null);
-  }
+  /* Un seul appui par question : toucher une réponse la valide. */
+  $$('.choix button').forEach(b => b.onclick = () => repondre(q.choix[b.dataset.i].ok, b));
   lire(moi);
 }
 /* Lit la consigne puis, pour les réponses écrites, chaque réponse en la montrant. */
@@ -867,15 +848,6 @@ async function lire(moi) {
     b.classList.remove('lu');
   }
 }
-/* Toucher numérote dans l'ordre ; retoucher enlève ce numéro et les suivants. */
-function numeroter(b) {
-  if (jeu.fini) return;
-  jeu.lecture = null; taire();
-  const tous = $$('.choix button'), n = +b.dataset.n;
-  if (n) tous.forEach(x => { if (+x.dataset.n >= n) delete x.dataset.n; });
-  else b.dataset.n = tous.filter(x => x.dataset.n).length + 1;
-  $('#valider').disabled = tous.some(x => !x.dataset.n);
-}
 function noter(type, ok) {
   const j = joueur(), b = j.bilan[type] = [...(j.bilan[type] || []), [Date.now(), ok ? 1 : 0]].slice(-10);
   sauver(); synchroBientot(); return b;
@@ -886,7 +858,6 @@ async function repondre(ok, bouton) {
   moi.fini = true;
   noter(moi.types[moi.pos], ok);
   const bon = $$('.choix button').find(b => q.choix[b.dataset.i].ok);
-  $('#valider')?.remove();
   $$('.choix .lu').forEach(b => b.classList.remove('lu'));
   if (ok) {
     bouton?.classList.add('oui', 'saute');
@@ -918,11 +889,6 @@ async function repondre(ok, bouton) {
   await dire('Presque ! On regarde ensemble.');
   if (!actif()) return;
   bon?.classList.add('oui');
-  if (q.ordre) {
-    const c = $('.choix'); $$('button', c).forEach(b => delete b.dataset.n);
-    c.append(...$$('button', c).sort((a, b) => q.choix[a.dataset.i].rang - q.choix[b.dataset.i].rang)); c.classList.add('juste');
-    q.corrige = () => ({liste: $$('button', c), phrase: q.phrase});
-  }
   const {liste, noms, phrase} = q.corrige($('.scene') || $('.carte'), bon);
   ajuster();
   for (const [i, e] of liste.entries()) {

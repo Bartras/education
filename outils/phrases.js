@@ -13,8 +13,7 @@ const {chromium} = require('playwright');
       for (let vide = 0; vide < 2500;) {
         const q = T.cree(N); let neuf = add(q.texte);
         if (q.lus) q.choix.forEach(c => { neuf = add(c.nom) || neuf; });
-        if (q.ordre) neuf = add(q.phrase) || neuf;
-        else {
+        {
           const s = document.createElement('div'), bon = document.createElement('button');
           s.innerHTML = q.scene; bon.innerHTML = q.choix.find(c => c.ok)?.html || '';
           neuf = add(q.corrige(s, bon).phrase) || neuf;

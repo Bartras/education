@@ -13,7 +13,7 @@ Douze pierres sur le chemin, une question par pierre. Chaque bonne réponse fait
 | Difficile | jusqu'à 20 | 3 |
 | Champion | jusqu'à 40, avec des suites de 2 en 2, 5 en 5 et 10 en 10 | 3 |
 
-Douze types de questions : compter, lire un dé, trouver le bon groupe, comparer, nombre d'avant, nombre d'après, nombre qui manque, donner une quantité, compléter, ajouter, trouver l'addition, trouver la partie cachée.
+Onze types de questions : compter, lire un dé, trouver le bon groupe, comparer, nombre d'avant, nombre d'après, nombre qui manque, compléter, ajouter, trouver l'addition, trouver la partie cachée.
 
 ## Onglet Logique : la piste des malins
 
@@ -21,9 +21,11 @@ Dix types de questions : reconnaître une forme, retrouver l'ombre, trouver le m
 
 ## Onglet Temps : la piste du temps
 
-Neuf types de questions : moments de la journée, saisons, début et fin, jour d'après, jour d'avant, ranger une histoire, hier et demain, saison d'après, ranger les jours. Trois niveaux. Les réponses écrites sont lues à voix haute.
+Neuf types de questions : moments de la journée, saisons, début et fin, jour d'après, jour d'avant, suite d'une histoire, hier et demain, saison d'après, jour entre deux autres. Trois niveaux. Les réponses écrites sont lues à voix haute.
 
 ## Règles communes
+
+Chaque question se répond en un seul appui sur une réponse : pas de glisser, de numérotation ni de bouton « J'ai fini ».
 
 Après une erreur, la bonne réponse est expliquée à l'écran, puis l'escargot recule d'une pierre. Les réglages (en haut à droite) permettent de choisir « retour au départ » ou « reste sur place », de couper le son et de voir la réussite par notion. À l'ouverture, on choisit le profil enfant ou parent : chacun a son bilan.
 
