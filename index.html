@@ -197,6 +197,11 @@ td,th{text-align:left;padding:8px 4px;border-bottom:2px solid var(--pre2);font-w
 th{font-weight:700}
 td:last-child,th:last-child{text-align:right;white-space:nowrap}
 th[colspan]{text-align:left}
+summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'';border:9px solid transparent;border-left:14px solid var(--sapin);border-right:0;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+summary:focus-visible{outline:4px solid var(--nombre);outline-offset:3px}
 .reglages section{display:flex;flex-direction:column;gap:8px}
 ol{margin:0;padding-left:1.4em}
 .confirmer{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--papier);border:3px solid var(--tomate);border-radius:18px}
@@ -984,8 +989,8 @@ function reglages() {
     const b = B[k], r = b.reduce((x, y) => x + y[1], 0);
     return `<tr><td>${t.nom}</td><td>${r} sur ${b.length}${b.length >= 5 ? (r / b.length >= .8 ? ', acquis' : ', à revoir') : ''}</td></tr>`;
   }).join(''); return l && `<tr><th colspan="2">${J.nom}</th></tr>${l}`; }).join('');
-    return `<section><h2>Profil ${JOUEURS[p].toLowerCase()} : réussite par notion</h2>${lignes ? `<table><tr><th>Notion</th><th>10 dernières réponses</th></tr>${lignes}</table>
-      <button class="lien raz" data-p="${p}">Effacer ce bilan</button>` : '<p>Le bilan apparaîtra ici après la première partie.</p>'}</section>`; };
+    return `<details data-p="${p}"${(etat.ouverts || {enfant: true})[p] ? ' open' : ''}><summary><h2>Bilan ${JOUEURS[p].toLowerCase()}</h2></summary>${lignes ? `<table><tr><th>Notion</th><th>10 dernières réponses</th></tr>${lignes}</table>
+      <button class="lien raz" data-p="${p}">Effacer ce bilan</button>` : '<p>Le bilan apparaîtra ici après la première partie.</p>'}</details>`; };
   $('#vue').innerHTML = `<div class="reglages"><h1>Réglages pour les parents</h1>
     ${tableau('enfant')}${tableau('parent')}
     <p class="note">« Acquis » veut dire au moins 4 réponses justes sur 5.</p>
@@ -993,6 +998,8 @@ function reglages() {
       ${radio('un', "L'escargot recule d'une pierre")}${radio('depart', 'Il retourne au départ')}${radio('reste', 'Il reste sur place')}</fieldset>
     <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset>
     <section id="partage"></section></div>`;
+  /* Bilans ouverts ou repliés : gardé d'une visite à l'autre. */
+  $$('details').forEach(d => d.ontoggle = () => { (etat.ouverts ||= {enfant: true})[d.dataset.p] = d.open; sauver(); });
   $$('[name=regle]').forEach(r => r.onchange = () => { etat.regle = r.value; sauver(); });
   $('#cVoix').onchange = e => { etat.voix = e.target.checked; sauver(); };
   $$('.raz').forEach(b => b.onclick = () => {
