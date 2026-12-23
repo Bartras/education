@@ -989,10 +989,10 @@ function reglages() {
   $('#vue').innerHTML = `<div class="reglages"><h1>Réglages pour les parents</h1>
     ${tableau('enfant')}${tableau('parent')}
     <p class="note">« Acquis » veut dire au moins 4 réponses justes sur 5.</p>
-    <section id="partage"></section>
     <fieldset><legend>Quand la réponse est fausse</legend>
       ${radio('un', "L'escargot recule d'une pierre")}${radio('depart', 'Il retourne au départ')}${radio('reste', 'Il reste sur place')}</fieldset>
-    <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset></div>`;
+    <fieldset><legend>Son</legend><label><input type="checkbox" id="cVoix"${etat.voix ? ' checked' : ''}>Lire les consignes à voix haute</label></fieldset>
+    <section id="partage"></section></div>`;
   $$('[name=regle]').forEach(r => r.onchange = () => { etat.regle = r.value; sauver(); });
   $('#cVoix').onchange = e => { etat.voix = e.target.checked; sauver(); };
   $$('.raz').forEach(b => b.onclick = () => {
