@@ -973,7 +973,8 @@ function choixProfil() {
   $('#vue').innerHTML = `<div class="accueil"><h1>Qui joue ?</h1><div class="niveaux">
     <button class="niveau qui" data-p="enfant"><b>Enfant</b>${dessin('escargot')}</button>
     <button class="niveau qui" data-p="parent"><b>Parent</b>${dessin('salade')}</button></div></div>`;
-  $$('.qui').forEach(b => b.onclick = () => { profil = b.dataset.p; aller(); });
+  /* Chaque joueur commence sur le premier onglet, pas là où l'autre s'était arrêté. */
+  $$('.qui').forEach(b => b.onclick = () => { profil = b.dataset.p; history.replaceState(null, '', '#' + Object.keys(ONGLETS)[0]); aller(); });
 }
 const ONGLETS = {
   ...Object.fromEntries(Object.entries(JEUX).map(([k, j]) => [k, {nom: j.nom, page: () => menu(k)}])),
