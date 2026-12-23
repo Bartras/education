@@ -199,6 +199,7 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap}
 th[colspan]{text-align:left}
 .reglages section{display:flex;flex-direction:column;gap:8px}
 ol{margin:0;padding-left:1.4em}
+.confirmer{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--papier);border:3px solid var(--tomate);border-radius:18px}
 #relier{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #code{flex:1 1 220px;width:auto;height:56px;padding:0 14px;font:inherit;border:3px solid var(--sapin);border-radius:14px;background:var(--papier)}
 .note{color:#3d5247;font-size:1rem}
@@ -1000,9 +1001,9 @@ function reglages() {
   });
   partage();
 }
-/* Un code par appareil : rien à recopier du téléphone vers l'ordinateur. */
+/* Un code par appareil : rien à recopier du téléphone vers l'ordinateur. Nom différent à chaque fois : GitHub refuse les doublons. */
 const adresseCode = () => 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
-  name: 'Escargot ' + (matchMedia('(pointer:coarse)').matches ? 'mobile ' : 'ordinateur ') + etat.appareil.slice(0, 4), expires_in: 'none', gists: 'write'});
+  name: 'Escargot ' + (matchMedia('(pointer:coarse)').matches ? 'mobile ' : 'ordinateur ') + Math.random().toString(36).slice(2, 6), expires_in: 'none', gists: 'write'});
 function partage() {
   const l = etat.lien, quand = l?.vu && new Date(l.vu).toLocaleString('fr-FR', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
   const erreur = l?.erreur && (l.erreur === 'reseau' ? 'Pas de connexion pour le moment. Le bilan sera envoyé plus tard.'
@@ -1017,7 +1018,14 @@ function partage() {
       <li><label for="code">Colle le code ici :</label></li></ol>
     <form id="relier"><input id="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="gros">Relier</button></form>
     <p class="note">Le code ne donne accès qu'à tes gists GitHub. Il reste sur cet appareil.</p>`);
-  if (l) $('#delier').onclick = () => { delete etat.lien; sauver(); partage(); };
+  if (l) $('#delier').onclick = () => {
+    $('#delier').outerHTML = `<div class="confirmer" role="alertdialog" aria-labelledby="sur"><p id="sur"><b>Arrêter le partage sur cet appareil ?</b><br>
+      Le code sera effacé d'ici et GitHub ne le remontre pas : pour relier à nouveau, il faudra en créer un autre. Les scores sont gardés.</p>
+      <button class="gros" id="garder">Garder le partage</button><button class="lien" id="arreter">Oui, arrêter</button></div>`;
+    $('#garder').onclick = partage;
+    $('#arreter').onclick = () => { delete etat.lien; sauver(); partage(); };
+    $('#garder').focus();
+  };
   else $('#relier').onsubmit = e => {
     e.preventDefault();
     etat.lien = {jeton: $('#code').value.trim()}; sauver(); partage(); synchro();
@@ -1025,7 +1033,7 @@ function partage() {
 }
 /* Après un échange : les chiffres à l'écran sont remis à jour, sauf si un code est en train d'être saisi. */
 function rafraichir(neuf) {
-  if ($('#partage')) { if (!$('#code')) { const y = scrollY; reglages(); scrollTo(0, y); } }
+  if ($('#partage')) { if (!$('#code') && !$('.confirmer')) { const y = scrollY; reglages(); scrollTo(0, y); } }
   else if (neuf && $('#bProfil')) aller();
 }
 function entete(dedans) {
