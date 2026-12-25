@@ -31,6 +31,10 @@ Après une erreur, la bonne réponse est expliquée à l'écran, puis l'escargot
 
 Le bilan reste sur l'appareil, sauf si le partage est activé dans les réglages : il est alors rangé dans un gist secret du compte GitHub de la famille. Le code d'accès (jeton limité aux gists) est saisi sur chaque appareil et ne doit jamais être mis dans ce dépôt public.
 
+### Historique détaillé
+
+Chaque réponse est aussi notée en détail (question, choix proposés, réponse choisie, bonne réponse, niveau, temps). Avec le partage activé, ces lignes rejoignent le même gist, dans des fichiers `historique-MOIS-APPAREIL-N.json` dont l'en-tête `colonnes` décrit le contenu. « Effacer ce bilan » n'efface pas ces lignes : pour une analyse, ignorer celles dont l'instant précède `profils.<profil>.efface` dans `escargot-bilan.json`.
+
 ## Pour les développeurs
 
 Un seul fichier `index.html`, sans framework ni compilation. Tester en local : `python3 -m http.server 8000`.

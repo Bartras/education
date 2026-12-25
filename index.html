@@ -315,11 +315,30 @@ async function echanger() {
   etat.profils = reunirTous(d?.profils);
   lien.appareils = [...new Set([...(d?.appareils || []), etat.appareil])].sort();
   lien.neuf = texteDe(etat.profils) !== avant;
-  if (texteDe({profils: etat.profils, appareils: lien.appareils}) !== texteDe(d)) await github(API + '/' + lien.gist, 'PATCH', fichier());
+  const h = historique(loin), files = {...h.files, ...(texteDe({profils: etat.profils, appareils: lien.appareils}) !== texteDe(d) && fichier().files)};
+  if (!cles(files).length) return;
+  await github(API + '/' + lien.gist, 'PATCH', {files});
+  etat.file = (etat.file || []).filter(l => !h.instants.has(l[0]));
+}
+/* Historique détaillé : une ligne par réponse. Les lignes attendent sur l'appareil dans etat.file, puis partent dans le gist.
+   Chaque appareil écrit ses propres fichiers, un par mois : deux appareils ne peuvent pas s'effacer l'un l'autre. */
+const COLONNES = ['instant (ms depuis 1970, UTC)', 'profil', 'onglet', 'notion', 'niveau', 'question', 'choix proposés', 'réponse choisie', 'bonne réponse',
+  'juste (1 ou 0)', "secondes depuis l'affichage", 'secondes depuis la fin de la consigne lue', 'explication'];
+const moisDe = t => new Date(t).toISOString().slice(0, 7);
+function historique(loin) {
+  const files = {}, envoyees = etat.file || [];
+  for (const mois of new Set(envoyees.map(l => moisDe(l[0])))) {
+    /* Au-delà de 1 Mo, GitHub ne rend plus le fichier entier : on passe au suivant. */
+    let n = 1, nom; do nom = `historique-${mois}-${etat.appareil}-${n++}.json`; while (loin.files[nom]?.truncated);
+    let deja = []; if (loin.files[nom]) deja = JSON.parse(loin.files[nom].content).lignes;
+    const lignes = [...new Map([...deja, ...envoyees.filter(l => moisDe(l[0]) === mois)].map(l => [l[0], l])).values()].sort((a, b) => a[0] - b[0]);
+    files[nom] = {content: `{"colonnes":${JSON.stringify(COLONNES)},\n"lignes":[\n${lignes.map(l => JSON.stringify(l)).join(',\n')}\n]}`};
+  }
+  return {files, instants: new Set(envoyees.map(l => l[0]))};
 }
 let enCours = null, encore = false, minuterie;
 function synchro() {
-  clearTimeout(minuterie);
+  clearTimeout(minuterie); minuterie = null;
   if (!etat.lien) return;
   if (enCours) { encore = true; return enCours; }
   const lien = etat.lien;
@@ -329,7 +348,8 @@ function synchro() {
     if (!jeu && profil) rafraichir(lien.neuf);
   });
 }
-const synchroBientot = () => { clearTimeout(minuterie); minuterie = setTimeout(synchro, 4000); };
+/* Pendant une partie : au plus un envoi par minute. La fin de partie et la sortie du jeu envoient tout de suite. */
+const synchroBientot = () => { minuterie ||= setTimeout(synchro, 60000); };
 
 /* ---------- Voix et sons ---------- */
 /* Phrases enregistrées (voix/*.mp3, créées par outils/) ; la voix de l'appareil ne sert que si un fichier manque. */
@@ -720,7 +740,7 @@ const TEMPS = {
   }},
   premier: {nom: 'Le début et la fin', rang: 1, cree(N) {
     const h = un(cles(HISTOIRES)), debut = Math.random() < .5, es = N.n === 1 ? [0, 3] : N.n === 2 ? etapes(3) : melange([0, 1, 2, 3]).slice(0, 3).sort(), bon = debut ? es[0] : es.at(-1);
-    return {texte: debut ? "Qu'est-ce qui vient en premier ?" : "Qu'est-ce qui vient en dernier ?", scene: '', rangs: true, choix: melange(es).map(i => ({html: vignette(HISTOIRES[h][i]), ok: i === bon, nom: `image ${i + 1}`})),
+    return {texte: debut ? "Qu'est-ce qui vient en premier ?" : "Qu'est-ce qui vient en dernier ?", scene: '', rangs: true, choix: melange(es).map(i => ({html: vignette(HISTOIRES[h][i]), ok: i === bon, nom: `${h}, image ${i + 1}`})),
       corrige: () => ({liste: [], phrase: debut ? "C'est le début de l'histoire." : "C'est la fin de l'histoire."})};
   }},
   apresJour: {nom: "Le jour d'après", rang: 2, cree(N) {
@@ -732,10 +752,10 @@ const TEMPS = {
     return question7(N, i, -1, `Quel jour vient juste avant ${semaine[i]} ?`, `Juste avant ${semaine[i]}, c'est ${jourA(i, -1)}.`);
   }},
   etape: {nom: 'Suivre une histoire', rang: 2, cree(N) {
-    const h = HISTOIRES[un(cles(HISTOIRES))], d = N.n === 3 && Math.random() < .5 ? -1 : 1, i = d > 0 ? alea(0, 2) : alea(1, 3), bon = i + d;
+    const conte = un(cles(HISTOIRES)), h = HISTOIRES[conte], d = N.n === 3 && Math.random() < .5 ? -1 : 1, i = d > 0 ? alea(0, 2) : alea(1, 3), bon = i + d;
     const autres = melange([0, 1, 2, 3].filter(k => k !== i && k !== bon)), trou = '<span class="trou">?</span>', la = vignette(h[i]);
     return {texte: d > 0 ? 'Que se passe-t-il juste après ?' : 'Que se passe-t-il juste avant ?', scene: `<div class="jours">${d > 0 ? la + trou : trou + la}</div>`,
-      choix: melange([bon, ...autres.slice(0, N.n === 1 ? 1 : 2)]).map(k => ({html: vignette(h[k]), ok: k === bon, nom: `image ${k + 1}`})),
+      choix: melange([bon, ...autres.slice(0, N.n === 1 ? 1 : 2)]).map(k => ({html: vignette(h[k]), ok: k === bon, nom: `${conte}, image ${k + 1}`})),
       corrige: s => { s.innerHTML = `<div class="frise">${h.map((x, k) => vignette(x).replace('"vignette"', k === bon ? '"vignette juste"' : '"vignette"')).join('')}</div>`; return {liste: [], phrase: "Voilà l'histoire dans l'ordre."}; }};
   }},
   hier: {nom: 'Hier et demain', rang: 3, cree(N) {
@@ -823,7 +843,7 @@ function poser() {
   const moi = jeu, type = moi.types[moi.pos];
   let q, sig; do { q = TYPES[type].cree(moi.N); sig = type + q.texte + q.scene.replace(/ style="[^"]*"/g, ''); } while (sig === moi.derniere && ++moi.tour % 8);
   moi.derniere = sig;
-  moi.q = q; moi.fini = false;
+  moi.q = q; moi.fini = false; moi.affiche = Date.now(); moi.lue = null; moi.quitte = false;
   const c = $('.carte');
   c.className = 'carte';
   c.innerHTML = `<div class="consigne"><button class="voix" aria-label="Écouter la consigne">${dessin('i-son')}</button><h2>${typo(q.texte)}</h2></div>
@@ -840,6 +860,7 @@ async function lire(moi) {
   const q = moi.q, tour = moi.lecture = {}, actif = () => jeu === moi && moi.q === q && !moi.fini && moi.lecture === tour;
   $$('.choix .lu').forEach(b => b.classList.remove('lu'));
   await dire(q.texte);
+  if (etat.voix && actif()) moi.lue ||= Date.now();
   if (!q.lus || !etat.voix) return;
   for (const b of $$('.choix button')) {
     if (!actif()) return;
@@ -847,6 +868,15 @@ async function lire(moi) {
     await dire(q.choix[b.dataset.i].nom);
     b.classList.remove('lu');
   }
+}
+/* Sans partage, l'appareil garde les 3000 dernières réponses. */
+function consigner(moi, i) {
+  const q = moi.q, s = document.createElement('div'), bon = document.createElement('button'), k = q.choix.findIndex(c => c.ok), t = Date.now();
+  s.innerHTML = q.scene; bon.innerHTML = q.choix[k].html;
+  /* Temps vide si le jeu est passé en arrière-plan, ou si la réponse est venue avant la fin de la consigne. */
+  const duree = d => d && !moi.quitte ? Math.round((t - d) / 100) / 10 : null;
+  etat.file = [...(etat.file || []), [Math.max(t, (etat.file?.at(-1)?.[0] || 0) + 1), profil, moi.nom, moi.types[moi.pos], moi.niveau, q.texte, q.choix.map(c => c.nom),
+    q.choix[i].nom, q.choix[k].nom, q.choix[i].ok ? 1 : 0, duree(moi.affiche), duree(moi.lue), q.corrige(s, bon).phrase]].slice(-3000);
 }
 function noter(type, ok) {
   const j = joueur(), b = j.bilan[type] = [...(j.bilan[type] || []), [Date.now(), ok ? 1 : 0]].slice(-10);
@@ -856,6 +886,7 @@ async function repondre(ok, bouton) {
   const moi = jeu, q = moi.q;
   if (moi.fini) return;
   moi.fini = true;
+  consigner(moi, +bouton.dataset.i);
   noter(moi.types[moi.pos], ok);
   const bon = $$('.choix button').find(b => q.choix[b.dataset.i].ok);
   $$('.choix .lu').forEach(b => b.classList.remove('lu'));
@@ -1036,6 +1067,7 @@ addEventListener('online', synchro);
 /* Au retour après une longue pause, on redemande qui joue : le téléphone a pu changer de mains. */
 let cacheDepuis = 0;
 document.addEventListener('visibilitychange', () => {
+  if (jeu && document.hidden) jeu.quitte = true;
   if (document.hidden) { cacheDepuis = Date.now(); return synchro(); }
   if (!jeu && !$('#partage') && Date.now() - cacheDepuis > 15 * 60000) changer();
   synchro();
