@@ -371,7 +371,7 @@ function fichierVoix(p) {
   return `voix/${h.toString(16).padStart(8, '0')}.mp3`;
 }
 const synth = window.speechSynthesis, clips = new Map();
-let audio, source = null, parole = 0;
+let audio, parole = 0;
 const contexte = () => audio ||= new (window.AudioContext || window.webkitAudioContext)();
 const charger = p => {
   if (!clips.has(p)) clips.set(p, fetch(fichierVoix(p)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => contexte().decodeAudioData(b)).catch(() => { clips.delete(p); return null; }));
@@ -384,37 +384,41 @@ function secours(p) {
     u.onend = u.onerror = fin; setTimeout(fin, 900 + p.length * 90); synth.speak(u);
   });
 }
-/* Joue un son (ou un extrait) et attend sa fin. */
-function jouer(son, {debut = 0, fin = son.duration, gain = 1} = {}) {
-  const c = contexte(), g = c.createGain(), duree = Math.max(.02, fin - debut); c.resume(); g.gain.value = gain;
-  return new Promise(ok => {
-    source = c.createBufferSource(); source.buffer = son; source.connect(g).connect(c.destination);
-    source.onended = ok; setTimeout(ok, duree * 1000 + 250); source.start(0, debut, duree);
+/* Joue une suite de morceaux [{son, debut, fin, gain, pause}] et attend la fin. Tout est programmé d'avance sur l'horloge audio,
+   avec un fondu à chaque bout : aucun délai ni claquement entre une consigne et son nombre. */
+let enLecture = [];
+function programmer(c, liste, t) {
+  return liste.map(({son, debut = 0, fin = son.duration, gain = 1, pause = 0, fondu = true}) => {
+    const s = c.createBufferSource(), g = c.createGain(), duree = Math.max(.05, fin - debut);
+    s.buffer = son; s.connect(g).connect(c.destination);
+    if (fondu) {
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + Math.min(.02, duree / 4));
+      g.gain.setValueAtTime(gain, t + duree - Math.min(.07, duree / 4)); g.gain.linearRampToValueAtTime(0, t + duree);
+    } else g.gain.value = gain;
+    s.start(t, debut, duree); t += duree + pause / 1000; s.jusque = t;
+    return s;
   });
+}
+function jouer(liste) {
+  const c = contexte(); c.resume();
+  const t = c.currentTime + .03; enLecture = programmer(c, liste, t);
+  return new Promise(ok => { const der = enLecture.at(-1); der.onended = ok; setTimeout(ok, (der.jusque - t) * 1000 + 250); });
 }
 async function dire(texte) {
   if (!etat.voix) return attendre(Math.min(700, 250 + texte.length * 20));
   taire();
   const moi = parole, ps = phrases(texte), perso = await enregistre(texte);
   if (moi !== parole) return;
-  if (perso) {
-    for (const [i, m] of perso.entries()) {
-      await jouer(m.son, m);
-      if (moi !== parole) return;
-      if (i < perso.length - 1) await attendre(m.pause);
-      if (moi !== parole) return;
-    }
-    return;
-  }
+  if (perso) return jouer(perso);
   ps.forEach(charger);
   for (const p of ps) {
     const son = await charger(p);
     if (moi !== parole) return;
-    await (son ? jouer(son) : secours(p));
+    await (son ? jouer([{son, fondu: false}]) : secours(p));
     if (moi !== parole) return;
   }
 }
-function taire() { parole++; synth?.cancel(); try { source?.stop(); } catch {} source = null; }
+function taire() { parole++; synth?.cancel(); enLecture.forEach(s => { try { s.stop(); } catch {} }); enLecture = []; }
 function son(notes) {
   if (!etat.voix) return;
   try {
@@ -440,7 +444,7 @@ function morceaux(texte) {
     .replace(/Où y en a-t-il (\d+) en tout/, 'Où est-ce que ça fait $1').replace(/Je suis le (\S+) (\S+)\./, 'Je suis un $1. Je suis $2.')
     .split(/(?<=[.!?]) +/).flatMap(ph => {
       const l = ph.split(VARIABLE).map(x => x.replace(/^[ ,.?!]+/, '').trim()).filter(Boolean);
-      return l.map((t, i) => ({t, cle: cleVoix(t), suite: i < l.length - 1, pause: i === l.length - 1 ? 300 : VARIABLE.test(t) ? 130 : 70}));
+      return l.map((t, i) => ({t, cle: cleVoix(t), suite: i < l.length - 1, pause: i === l.length - 1 ? 260 : VARIABLE.test(t) ? 70 : 10}));
     });
 }
 const ouvrirBase = () => new Promise((ok, non) => {
@@ -459,29 +463,40 @@ const pretes = Promise.all([
   for (const [cle, fichier] of Object.entries(publiees)) mesVoix.set(cle, {cle, fichier});
   for (const v of locales) mesVoix.set(v.cle, v);
 });
+/* Le découpage est refait à chaque chargement : l'original reste intact, et l'améliorer ne demande aucun nouvel enregistrement. */
 const sonDe = v => v.promesse ||= (v.donnees ? Promise.resolve(v.donnees.slice(0)) : fetch('voix/perso/' + v.fichier).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }))
-  .then(b => contexte().decodeAudioData(b)).catch(() => { v.promesse = null; return null; });
+  .then(b => contexte().decodeAudioData(b)).then(son => Object.assign(v, analyser(son)) && son).catch(() => { v.promesse = null; return null; });
 async function enregistre(texte) {
   await pretes;
-  if (etat.maVoix === false || !mesVoix.size) return null;
+  return etat.maVoix === false || !mesVoix.size ? null : assembler(texte);
+}
+async function assembler(texte) {
   const l = morceaux(texte), v = l.map(m => mesVoix.get(m.cle));
   if (!v.every(Boolean)) return null;
   const sons = await Promise.all(v.map(sonDe));
   return sons.every(Boolean) ? l.map((m, i) => ({son: sons[i], debut: v[i].debut, fin: v[i].fin, gain: v[i].gain, pause: m.pause})) : null;
 }
-/* Repère le début et la fin de la parole, sans le bruit du doigt sur l'écran, et le volume à appliquer. Rien si on n'entend pas de voix. */
+/* Repère le début et la fin de la parole et le volume à appliquer. Rien si on n'entend pas de voix. */
 function analyser(son) {
   const d = son.getChannelData(0), pas = Math.round(son.sampleRate / 100), e = [];
   for (let i = 0; i + pas <= d.length; i += pas) { let x = 0; for (let k = i; k < i + pas; k++) x += d[k] * d[k]; e.push(Math.sqrt(x / pas)); }
-  const tri = [...e].sort((a, b) => a - b), fond = tri[Math.floor(tri.length * .1)] || 0, fort = tri[Math.floor(tri.length * .95)] || 0;
+  /* Le doigt sur l'écran s'entend au tout début et à la toute fin : on repart du moment le plus calme de ces deux zones. */
+  const creux = (a, b) => { let m = a; for (let i = a; i < b; i++) if (e[i] < e[m]) m = i; return m; };
+  const n = e.length, vide = Math.max(0, e.findIndex(x => x > 1e-5));
+  if (n - vide < 20) return null;
+  const debut = creux(vide, Math.min(n, vide + 30)), arret = Math.max(debut + 1, creux(Math.max(0, n - 15), n));
+  const u = e.slice(debut, arret), tri = [...u].sort((a, b) => a - b), fond = tri[Math.floor(tri.length * .1)] || 0, fort = tri[Math.floor(tri.length * .95)] || 0;
   if (fort < .004 || fort < fond * 2) return null;
-  const seuil = Math.min(fort * .12, Math.max(fort * .03, fond * 2.5)), zones = [];
-  e.forEach((x, i) => { if (x < seuil) return; const z = zones.at(-1); if (z && i - z[1] < 25) z[1] = i; else zones.push([i, i]); });
-  const bonnes = zones.filter(([a, b]) => b - a >= 8);
+  const seuil = Math.min(fort * .12, Math.max(fort * .025, fond * 2.5)), zones = [];
+  u.forEach((x, i) => { if (x < seuil) return; const z = zones.at(-1); if (z && i - z[1] < 12) { z[1] = i; z[2] += x; } else zones.push([i, i, x]); });
+  /* Un bruit isolé est bref ou bien plus faible que la voix. */
+  const forte = Math.max(...zones.map(z => z[2])), net = z => Math.max(...u.slice(z[0], z[1] + 1)) > fort * .1;
+  /* … sauf une consonne finale détachée, comme dans « presque » ou « sept » : courte, mais nette et toute proche. */
+  const bonnes = zones.filter((z, i) => z[1] - z[0] >= 8 && z[2] > forte * .12 || i && z[1] - z[0] >= 5 && z[0] - zones[i - 1][1] < 25 && net(z));
   if (!bonnes.length) return null;
-  const a = bonnes[0][0], b = bonnes.at(-1)[1], voix = e.slice(a, b + 1).filter(x => x >= seuil), rms = Math.sqrt(voix.reduce((x, y) => x + y * y, 0) / voix.length);
+  const a = debut + bonnes[0][0], b = debut + bonnes.at(-1)[1], voix = e.slice(a, b + 1).filter(x => x >= fort * .25), rms = Math.sqrt(voix.reduce((x, y) => x + y * y, 0) / voix.length);
   let max = 0; for (let k = a * pas; k < Math.min(d.length, (b + 1) * pas); k++) max = Math.max(max, Math.abs(d[k]));
-  return {debut: Math.max(0, a / 100 - .05), fin: Math.min(son.duration, b / 100 + .13), gain: Math.min(.12 / rms, .95 / max, 12)};
+  return {debut: Math.max(0, a / 100 - .03), fin: Math.min(son.duration, b / 100 + .06), gain: Math.min(.12 / rms, .98 / max, 15)};
 }
 
 /* ---------- Niveaux de maths ---------- */
@@ -1155,9 +1170,9 @@ function studioSerie(serie) {
     $('#bEcoute').onclick = () => ecouter(m);
     $('#bSuite').onclick = () => { taire(); if (i === L.length - 1) location.hash = 'voix'; else { i++; vue(); } };
     $('#bAvant').onclick = () => { taire(); i--; vue(); };
-    if (entiere) $('#bPhrase').onclick = async () => { taire(); const moi = parole; for (const x of morceaux(m.exemple)) { const w = mesVoix.get(x.cle), son = await sonDe(w); if (moi !== parole) return; if (son) await jouer(son, w); if (moi !== parole) return; await attendre(x.pause); if (moi !== parole) return; } };
+    if (entiere) $('#bPhrase').onclick = async () => { taire(); const moi = parole, l = await assembler(m.exemple); if (l && moi === parole) jouer(l); };
   };
-  const ecouter = async m => { taire(); const moi = parole, v = mesVoix.get(m.cle), son = v && await sonDe(v); if (son && moi === parole) await jouer(son, v); };
+  const ecouter = async m => { taire(); const moi = parole, v = mesVoix.get(m.cle), son = v && await sonDe(v); if (son && moi === parole) await jouer([{son, debut: v.debut, fin: v.fin, gain: v.gain}]); };
   async function prise() {
     if (enregistreur?.state === 'recording') return enregistreur.stop();
     taire();
