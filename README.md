@@ -35,6 +35,10 @@ Le bilan reste sur l'appareil, sauf si le partage est activé dans les réglages
 
 Chaque réponse est aussi notée en détail (question, choix proposés, réponse choisie, bonne réponse, niveau, temps). Avec le partage activé, ces lignes rejoignent le même gist, dans des fichiers `historique-MOIS-APPAREIL-N.json` dont l'en-tête `colonnes` décrit le contenu. « Effacer ce bilan » n'efface pas ces lignes : pour une analyse, ignorer celles dont l'instant précède `profils.<profil>.efface` dans `escargot-bilan.json`.
 
+### Voix enregistrées par la famille
+
+« Enregistrer les voix », sur l'écran « Qui joue ? », permet de dire soi-même les textes du jeu, en 188 morceaux réutilisables. Les prises restent sur l'appareil. Le bouton d'envoi les copie dans un gist secret, puis `outils/publier_voix.py` les ajoute au site dans `voix/perso/`. Un texte dont il manque un morceau garde la voix de synthèse.
+
 ## Pour les développeurs
 
 Un seul fichier `index.html`, sans framework ni compilation. Tester en local : `python3 -m http.server 8000`.

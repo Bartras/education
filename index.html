@@ -200,6 +200,15 @@ ol{margin:0;padding-left:1.4em}
 .confirmer{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--papier);border:3px solid var(--tomate);border-radius:18px}
 #relier{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #code{flex:1 1 220px;width:auto;height:56px;padding:0 14px;font:inherit;border:3px solid var(--sapin);border-radius:14px;background:var(--papier)}
+.centre{align-self:center;padding:8px 16px}
+.aLire{background:var(--papier);border:4px solid var(--sapin);border-radius:22px;padding:20px 14px;min-height:120px;display:grid;place-content:center;text-align:center;font-size:1.75rem;font-weight:700;line-height:1.3;margin:8px 0}
+.aLire>.nb{font-size:4rem}
+#prise{display:flex;flex-direction:column;gap:10px}
+#etatPrise{min-height:1.4em;text-align:center;font-weight:700}
+.niveauMicro{height:12px;border-radius:6px;background:var(--pre2);overflow:hidden}
+.niveauMicro i{display:block;height:100%;width:0;background:var(--sapin)}
+.paire{display:flex;gap:12px}.paire .gros{flex:1;padding:6px 8px}
+.studio .gros{background:var(--papier)}.studio .rec,#bEnvoi{background:var(--miel)!important}.studio .tourne{background:var(--tomate)!important;color:#fff}
 .note{color:#3d5247;font-size:1rem}
 .lien{text-decoration:underline;min-height:44px;align-self:flex-start}
 @media (prefers-reduced-motion:reduce){.saute,.content .corps{animation:none}}
@@ -298,7 +307,8 @@ async function github(url, method = 'GET', corps) {
   if (!r.ok) throw Object.assign(Error('GitHub ' + r.status), {statut: r.status});
   return r.json();
 }
-const fichier = () => ({files: {[GIST]: {content: texteDe({profils: etat.profils, appareils: etat.lien.appareils || [etat.appareil]})}}});
+const contenu = () => ({profils: etat.profils, appareils: etat.lien.appareils || [etat.appareil], ...(etat.lien.voix && {voix: etat.lien.voix})});
+const fichier = () => ({files: {[GIST]: {content: texteDe(contenu())}}});
 async function echanger() {
   const lien = etat.lien;
   if (!lien.gist) {
@@ -313,9 +323,10 @@ async function echanger() {
   if (etat.lien !== lien) return;
   const avant = texteDe(etat.profils);
   etat.profils = reunirTous(d?.profils);
+  lien.voix ||= d?.voix;
   lien.appareils = [...new Set([...(d?.appareils || []), etat.appareil])].sort();
   lien.neuf = texteDe(etat.profils) !== avant;
-  const h = historique(loin), files = {...h.files, ...(texteDe({profils: etat.profils, appareils: lien.appareils}) !== texteDe(d) && fichier().files)};
+  const h = historique(loin), files = {...h.files, ...(texteDe(contenu()) !== texteDe(d) && fichier().files)};
   if (!cles(files).length) return;
   await github(API + '/' + lien.gist, 'PATCH', {files});
   etat.file = (etat.file || []).filter(l => !h.instants.has(l[0]));
@@ -373,20 +384,33 @@ function secours(p) {
     u.onend = u.onerror = fin; setTimeout(fin, 900 + p.length * 90); synth.speak(u);
   });
 }
+/* Joue un son (ou un extrait) et attend sa fin. */
+function jouer(son, {debut = 0, fin = son.duration, gain = 1} = {}) {
+  const c = contexte(), g = c.createGain(), duree = Math.max(.02, fin - debut); c.resume(); g.gain.value = gain;
+  return new Promise(ok => {
+    source = c.createBufferSource(); source.buffer = son; source.connect(g).connect(c.destination);
+    source.onended = ok; setTimeout(ok, duree * 1000 + 250); source.start(0, debut, duree);
+  });
+}
 async function dire(texte) {
   if (!etat.voix) return attendre(Math.min(700, 250 + texte.length * 20));
   taire();
-  const moi = parole, ps = phrases(texte);
+  const moi = parole, ps = phrases(texte), perso = await enregistre(texte);
+  if (moi !== parole) return;
+  if (perso) {
+    for (const [i, m] of perso.entries()) {
+      await jouer(m.son, m);
+      if (moi !== parole) return;
+      if (i < perso.length - 1) await attendre(m.pause);
+      if (moi !== parole) return;
+    }
+    return;
+  }
   ps.forEach(charger);
   for (const p of ps) {
     const son = await charger(p);
     if (moi !== parole) return;
-    if (!son) { await secours(p); if (moi !== parole) return; continue; }
-    const c = contexte(); c.resume();
-    await new Promise(fin => {
-      source = c.createBufferSource(); source.buffer = son; source.connect(c.destination);
-      source.onended = fin; setTimeout(fin, son.duration * 1000 + 250); source.start();
-    });
+    await (son ? jouer(son) : secours(p));
     if (moi !== parole) return;
   }
 }
@@ -402,6 +426,62 @@ function son(notes) {
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .26);
     });
   } catch {}
+}
+
+/* ---------- Voix enregistrées par la famille ----------
+   Chaque texte du jeu est coupé en morceaux réutilisables ; ce qui change (nombre, jour, saison) est placé en fin de morceau
+   pour que l'assemblage reste naturel. Les enregistrements sont gardés sur l'appareil (IndexedDB) ; ceux publiés avec le site
+   sont dans voix/perso/, décrits par liste.json. Un texte n'utilise cette voix que si tous ses morceaux existent. */
+const VARIABLE = /(\d+|(?:lun|mar|mercre|jeu|vendre|same)di|dimanche|l'hiver|le printemps|l'été|l'automne|le matin|l'après-midi|le soir|la nuit)/;
+const cleVoix = m => m.toLowerCase().replace(/[ .,!?]+$/, '');
+function morceaux(texte) {
+  return texte.replace(/\u00a0/g, ' ')
+    .replace(/Il y a (\d+) \S+\. (Combien sont)/, 'En tout, il y en a $1. $2').replace(/Il y en avait (\d+) sous le pot/, 'Sous le pot, il y en avait $1')
+    .replace(/Où y en a-t-il (\d+) en tout/, 'Où est-ce que ça fait $1').replace(/Je suis le (\S+) (\S+)\./, 'Je suis un $1. Je suis $2.')
+    .split(/(?<=[.!?]) +/).flatMap(ph => {
+      const l = ph.split(VARIABLE).map(x => x.replace(/^[ ,.?!]+/, '').trim()).filter(Boolean);
+      return l.map((t, i) => ({t, cle: cleVoix(t), suite: i < l.length - 1, pause: i === l.length - 1 ? 300 : VARIABLE.test(t) ? 130 : 70}));
+    });
+}
+const ouvrirBase = () => new Promise((ok, non) => {
+  const q = indexedDB.open('escargot-voix', 1); q.onupgradeneeded = () => q.result.createObjectStore('morceaux', {keyPath: 'cle'}); q.onsuccess = () => ok(q.result); q.onerror = () => non(q.error);
+});
+let base;
+async function magasin(mode, f) {
+  const b = await (base ||= ouvrirBase());
+  return new Promise((ok, non) => { const t = b.transaction('morceaux', mode), q = f(t.objectStore('morceaux')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => non(t.error); });
+}
+/* cle → {donnees (cet appareil) ou fichier (publié), debut, fin, gain, son décodé à la demande} */
+const mesVoix = new Map();
+const pretes = Promise.all([
+  fetch('voix/perso/liste.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), magasin('readonly', m => m.getAll()).catch(() => []),
+]).then(([publiees, locales]) => {
+  for (const [cle, fichier] of Object.entries(publiees)) mesVoix.set(cle, {cle, fichier});
+  for (const v of locales) mesVoix.set(v.cle, v);
+});
+const sonDe = v => v.promesse ||= (v.donnees ? Promise.resolve(v.donnees.slice(0)) : fetch('voix/perso/' + v.fichier).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }))
+  .then(b => contexte().decodeAudioData(b)).catch(() => { v.promesse = null; return null; });
+async function enregistre(texte) {
+  await pretes;
+  if (etat.maVoix === false || !mesVoix.size) return null;
+  const l = morceaux(texte), v = l.map(m => mesVoix.get(m.cle));
+  if (!v.every(Boolean)) return null;
+  const sons = await Promise.all(v.map(sonDe));
+  return sons.every(Boolean) ? l.map((m, i) => ({son: sons[i], debut: v[i].debut, fin: v[i].fin, gain: v[i].gain, pause: m.pause})) : null;
+}
+/* Repère le début et la fin de la parole, sans le bruit du doigt sur l'écran, et le volume à appliquer. Rien si on n'entend pas de voix. */
+function analyser(son) {
+  const d = son.getChannelData(0), pas = Math.round(son.sampleRate / 100), e = [];
+  for (let i = 0; i + pas <= d.length; i += pas) { let x = 0; for (let k = i; k < i + pas; k++) x += d[k] * d[k]; e.push(Math.sqrt(x / pas)); }
+  const tri = [...e].sort((a, b) => a - b), fond = tri[Math.floor(tri.length * .1)] || 0, fort = tri[Math.floor(tri.length * .95)] || 0;
+  if (fort < .004 || fort < fond * 2) return null;
+  const seuil = Math.min(fort * .12, Math.max(fort * .03, fond * 2.5)), zones = [];
+  e.forEach((x, i) => { if (x < seuil) return; const z = zones.at(-1); if (z && i - z[1] < 25) z[1] = i; else zones.push([i, i]); });
+  const bonnes = zones.filter(([a, b]) => b - a >= 8);
+  if (!bonnes.length) return null;
+  const a = bonnes[0][0], b = bonnes.at(-1)[1], voix = e.slice(a, b + 1).filter(x => x >= seuil), rms = Math.sqrt(voix.reduce((x, y) => x + y * y, 0) / voix.length);
+  let max = 0; for (let k = a * pas; k < Math.min(d.length, (b + 1) * pas); k++) max = Math.max(max, Math.abs(d[k]));
+  return {debut: Math.max(0, a / 100 - .05), fin: Math.min(son.duration, b / 100 + .13), gain: Math.min(.12 / rms, .95 / max, 12)};
 }
 
 /* ---------- Niveaux de maths ---------- */
@@ -969,9 +1049,142 @@ const changer = () => { profil = null; aller(); };
 function choixProfil() {
   $('#vue').innerHTML = `<div class="accueil"><h1>Qui joue ?</h1><div class="niveaux">
     <button class="niveau qui" data-p="enfant"><b>Enfant</b>${dessin('escargot')}</button>
-    <button class="niveau qui" data-p="parent"><b>Parent</b>${dessin('salade')}</button></div></div>`;
+    <button class="niveau qui" data-p="parent"><b>Parent</b>${dessin('salade')}</button></div>
+    <button class="lien centre" id="bVoix">Enregistrer les voix</button></div>`;
+  $('#bVoix').onclick = () => { location.hash = 'voix'; };
   /* Chaque joueur commence sur le premier onglet, pas là où l'autre s'était arrêté. */
   $$('.qui').forEach(b => b.onclick = () => { profil = b.dataset.p; history.replaceState(null, '', '#' + Object.keys(ONGLETS)[0]); aller(); });
+}
+/* ---------- Studio : enregistrer les voix ---------- */
+const nombres = (a, b) => Array.from({length: b - a + 1}, (_, i) => String(a + i));
+/* Du plus utile au moins utile. Les morceaux et leurs exemples sont tirés de vrais textes du jeu. */
+const SERIES = (() => {
+  const F = cles(FORMES), C = cles(COULEURS), S = [
+    ['Encouragements', ['Bravo !', 'Oui !', 'Super !', 'Bien joué !', 'Presque ! On regarde ensemble.', "Gagné ! L'escargot a mangé sa salade."]],
+    ['Nombres de 1 à 10', nombres(1, 10)],
+    ['Consignes de maths', [...Object.values(OBJETS).map(o => `Combien y a-t-il ${o} ?`), 'Combien de points sur le dé ?', 'Combien de points en tout ?', 'Combien y en a-t-il en tout ?', 'Touche le groupe de 5.', 'Il y en a 5.',
+      'Où y en a-t-il le plus ?', 'Où y en a-t-il le moins ?', 'Quel nombre vient juste avant 7 ?', "Juste avant 7, c'est 6.", 'Quel nombre vient juste après 7 ?', "Juste après 7, c'est 8.", 'Quel nombre manque ?', 'Il manquait 7.',
+      'Combien en manque-t-il pour faire 8 ?', '3 et 5, ça fait 8. Il en manque 5.', 'Où y en a-t-il 8 en tout ?', 'Il y a 8 pommes. Combien sont sous le pot ?', 'Il y en avait 5 sous le pot.',
+      'Touche le nombre le plus grand.', 'Touche le nombre le plus petit.', "Le plus grand, c'est 9.", "Le plus petit, c'est 9."]],
+    ['Nombres de 11 à 20', nombres(11, 20)],
+    ['Logique', [...F.map(f => `Touche le ${f}.`), ...F.map(f => `Voilà le ${f}.`), 'À qui est cette ombre ?', "C'était son ombre.", 'Trouve le même dessin.', 'Regarde bien la forme, la couleur et le dessin.',
+      "Trouve l'intrus.", ...F.map(f => `Tous les autres sont des ${f}s.`), 'Avec les autres, on peut voyager.', ...cles(FAMILLES).filter(a => a !== 'pour voyager').map(a => `Tous les autres sont ${a}.`),
+      "Qu'est-ce qui vient après ?", "Qu'est-ce qui manque ?", "C'est toujours le même ordre qui recommence.", 'Où est-ce rangé du plus petit au plus grand ?', 'Où est-ce rangé du plus grand au plus petit ?', "Voilà, c'est dans l'ordre.",
+      'Trouve la même grille.', 'Regarde bien où sont les cases rouges.', 'Quel dessin va dans la case vide ?', 'Même forme sur la ligne, même couleur dans la colonne.', "Suis les flèches. Où arrive l'escargot ?", "L'escargot arrive ici.",
+      ...C.map(c => `Je suis ${c}.`), ...F.map(f => `Je suis un ${f}.`), ...C.map(c => `Je ne suis pas ${c}.`), ...F.map(f => `Je ne suis pas un ${f}.`), 'Qui suis-je ?']],
+    ['Jours de la semaine', [...semaine, 'Quel jour vient juste après mardi ?', 'Quel jour vient juste avant mardi ?', "Juste après mardi, c'est mercredi.", 'Quel jour vient entre lundi et mercredi ?', "Entre lundi et mercredi, c'est mardi.",
+      "Aujourd'hui, c'est lundi. Quel jour serons-nous demain ?", 'Demain, ce sera mardi.', 'Quel jour étions-nous hier ?', "Hier, c'était dimanche.", 'Quel jour serons-nous après-demain ?', 'Après-demain, ce sera mercredi.',
+      'Quel jour étions-nous avant-hier ?', "Avant-hier, c'était samedi."]],
+    ['Journée, saisons et histoires', [...cles(MOMENTS), ...ACTIVITES.map(a => a[1]), ...annee, ...INDICES_SAISON.map(a => a[1]), "Quelle saison vient juste après l'hiver ?", "Qu'est-ce qui vient en premier ?", "Qu'est-ce qui vient en dernier ?",
+      "C'est le début de l'histoire.", "C'est la fin de l'histoire.", 'Que se passe-t-il juste après ?', 'Que se passe-t-il juste avant ?', "Voilà l'histoire dans l'ordre."]],
+    ['Nombres de 21 à 40', nombres(21, 40)],
+  ], vus = new Set();
+  return S.map(([nom, textes]) => ({nom, liste: textes.flatMap(x => morceaux(x).filter(m => !vus.has(m.cle) && vus.add(m.cle)).map(m => ({...m, exemple: morceaux(x).length > 1 ? x : ''})))}));
+})();
+let micro = null, enregistreur = null;
+function fermerMicro() {
+  if (enregistreur?.state === 'recording') { enregistreur.annule = true; enregistreur.stop(); }
+  enregistreur = null; micro?.getTracks().forEach(p => p.stop()); micro = null;
+}
+const compte = l => l.filter(m => mesVoix.has(m.cle)).length;
+const aEnvoyer = () => [...mesVoix.values()].filter(v => v.donnees && !v.envoye);
+async function studio() {
+  await pretes;
+  if (!location.hash.startsWith('#voix')) return;
+  const n = location.hash.split('/')[1];
+  if (SERIES[n]) return studioSerie(SERIES[n]);
+  fermerMicro();
+  const tous = SERIES.flatMap(s => s.liste), locales = [...mesVoix.values()].filter(v => v.donnees).length;
+  $('#vue').innerHTML = `<div class="reglages studio"><button class="lien" id="sortir">Retour</button><h1>Enregistrer les voix</h1>
+    <p><b>${compte(tous)} morceaux sur ${tous.length}.</b> Le jeu les assemble pour former toutes ses phrases. Tu peux t'arrêter quand tu veux et reprendre plus tard.</p>
+    <p>Mets-toi au calme, le téléphone à 20 cm, et parle comme à ton enfant. Tant qu'il manque un morceau à une phrase, elle garde la voix actuelle.</p>
+    <div class="niveaux">${SERIES.map((s, i) => { const c = compte(s.liste); return `<button class="niveau${c === s.liste.length ? ' dernier' : ''}" data-s="${i}"><b>${s.nom}</b><small>${c === s.liste.length ? 'Terminé' : `${c} sur ${s.liste.length}`}</small></button>`; }).join('')}</div>
+    <label><input type="checkbox" id="cMaVoix"${etat.maVoix !== false ? ' checked' : ''}>Utiliser ces enregistrements dans le jeu</label>
+    <section><h2>Publier avec le site</h2><div id="envoi"></div></section></div>`;
+  $('#sortir').onclick = () => { location.hash = 'maths'; };
+  $$('[data-s]').forEach(b => b.onclick = () => { location.hash = 'voix/' + b.dataset.s; });
+  $('#cMaVoix').onchange = e => { etat.maVoix = e.target.checked; sauver(); };
+  envoi(locales);
+}
+function envoi(locales, message = '') {
+  const reste = aEnvoyer().length;
+  $('#envoi').innerHTML = !locales && !message ? '<p>Tes enregistrements restent sur cet appareil. Le bouton pour les envoyer apparaîtra ici.</p>'
+    : !etat.lien ? "<p>Pour envoyer tes enregistrements, relie d'abord cet appareil à GitHub : choisis un profil, puis ouvre les réglages, tout en bas.</p>"
+    : `<p>Ils partent dans un gist secret de ton GitHub. Demande ensuite à Claude de les publier : tout le monde pourra alors les entendre sur le site.</p>
+      <p role="status">${message || (reste ? '' : 'Tout est envoyé.')}</p>${reste ? `<button class="gros" id="bEnvoi">Envoyer ${reste > 1 ? `${reste} enregistrements` : "l'enregistrement"}</button>` : ''}`;
+  const b = $('#bEnvoi');
+  if (b) b.onclick = async () => {
+    b.disabled = true;
+    const dit = t => { if ($('#envoi')) envoi(locales, t); if ($('#bEnvoi')) $('#bEnvoi').disabled = true; };
+    try { await envoyerVoix(dit); if ($('#envoi')) envoi(locales, 'Tout est envoyé. Tu peux demander à Claude de publier tes voix.'); }
+    catch (e) { if ($('#envoi')) envoi(locales, e.statut ? `GitHub a refusé l'envoi (erreur ${e.statut}). Réessaie, ou vérifie le partage dans les réglages.` : "L'envoi s'est interrompu. Vérifie la connexion et réessaie : ce qui est déjà parti ne sera pas renvoyé."); }
+  };
+}
+/* Un fichier par morceau, dans un gist à part du bilan. Son identifiant est noté avec le bilan, pour les autres appareils. */
+async function envoyerVoix(dit) {
+  const lien = etat.lien, total = aEnvoyer().length; let fait = 0;
+  dit('Envoi en cours…'); await synchro();
+  if (lien.erreur) throw Object.assign(Error('partage'), {statut: lien.erreur === 'reseau' ? 0 : lien.erreur});
+  for (let lot; (lot = aEnvoyer().slice(0, 12)).length;) {
+    const files = Object.fromEntries(lot.map(v => [`voix-${fichierVoix(v.cle).slice(5, 13)}.json`, {content: JSON.stringify({cle: v.cle, type: v.type, instant: v.instant, debut: v.debut, fin: v.fin, gain: v.gain, son: enTexte(v.donnees)}, null, 1)}]));
+    let g = null;
+    if (lien.voix) try { g = await github(API + '/' + lien.voix, 'PATCH', {files}); } catch (e) { if (e.statut !== 404) throw e; }
+    if (!g) { lien.voix = (await github(API, 'POST', {description: "Voix enregistrées pour la piste de l'escargot", public: false, files})).id; sauver(); }
+    for (const v of lot) if (mesVoix.get(v.cle) === v) { v.envoye = true; await ranger(v); }
+    fait += lot.length; dit(`${Math.min(fait, total)} sur ${total} envoyés…`);
+  }
+  await synchro();
+}
+const enTexte = b => { const o = new Uint8Array(b); let x = ''; for (let i = 0; i < o.length; i += 8192) x += String.fromCharCode(...o.subarray(i, i + 8192)); return btoa(x).match(/.{1,1000}/g); };
+const ranger = ({promesse, ...v}) => magasin('readwrite', m => m.put(v));
+
+function studioSerie(serie) {
+  const L = serie.liste; let i = Math.max(0, L.findIndex(m => !mesVoix.has(m.cle)));
+  $('#vue').innerHTML = `<div class="reglages studio"><button class="lien" id="sortir">Toutes les séries</button><div id="prise"></div></div>`;
+  $('#sortir').onclick = () => { location.hash = 'voix'; };
+  const vue = (message = '') => {
+    const m = L[i], v = mesVoix.get(m.cle), entiere = m.exemple && morceaux(m.exemple).every(x => mesVoix.has(x.cle));
+    $('#prise').innerHTML = `<p>${serie.nom}, ${i + 1} sur ${L.length}</p>
+      <div class="aLire">${/^\d+$/.test(m.t) ? `<b class="nb">${m.t}</b>` : typo(m.t)}${m.suite ? ' …' : ''}</div>
+      ${m.exemple ? `<p class="note">${m.suite ? 'Laisse la phrase en suspens, la suite est un autre morceau. ' : ''}Exemple : « ${m.exemple} »</p>` : ''}
+      <p role="status" id="etatPrise">${message}</p><div class="niveauMicro"><i></i></div>
+      <button class="gros${v ? '' : ' rec'}" id="bRec">${v ? 'Refaire' : 'Enregistrer'}</button>
+      <div class="paire"><button class="gros" id="bEcoute"${v ? '' : ' disabled'}>Réécouter</button><button class="gros${v ? ' rec' : ''}" id="bSuite">${i === L.length - 1 ? 'Terminer' : v ? 'Suivant' : 'Passer'}</button></div>
+      <div class="paire"><button class="lien" id="bAvant"${i ? '' : ' hidden'}>Précédent</button>${entiere ? '<button class="lien" id="bPhrase">Écouter la phrase entière</button>' : ''}</div>`;
+    $('#bRec').onclick = prise;
+    $('#bEcoute').onclick = () => ecouter(m);
+    $('#bSuite').onclick = () => { taire(); if (i === L.length - 1) location.hash = 'voix'; else { i++; vue(); } };
+    $('#bAvant').onclick = () => { taire(); i--; vue(); };
+    if (entiere) $('#bPhrase').onclick = async () => { taire(); const moi = parole; for (const x of morceaux(m.exemple)) { const w = mesVoix.get(x.cle), son = await sonDe(w); if (moi !== parole) return; if (son) await jouer(son, w); if (moi !== parole) return; await attendre(x.pause); if (moi !== parole) return; } };
+  };
+  const ecouter = async m => { taire(); const moi = parole, v = mesVoix.get(m.cle), son = v && await sonDe(v); if (son && moi === parole) await jouer(son, v); };
+  async function prise() {
+    if (enregistreur?.state === 'recording') return enregistreur.stop();
+    taire();
+    const m = L[i], bouton = $('#bRec'); bouton.disabled = true;
+    try { contexte().resume(); micro ||= await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: true, autoGainControl: true}}); }
+    catch (e) { return vue(e?.name === 'NotAllowedError' ? "Le micro est bloqué. Autorise-le pour ce site dans les réglages du navigateur, puis réessaie." : "Je n'ai pas trouvé de micro sur cet appareil."); }
+    if (!$('#prise')) return fermerMicro();
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t)), bouts = [];
+    const e = enregistreur = new MediaRecorder(micro, {...(type && {mimeType: type}), audioBitsPerSecond: 64000});
+    const oreille = contexte().createAnalyser(), entree = contexte().createMediaStreamSource(micro), t = new Float32Array(oreille.fftSize); entree.connect(oreille);
+    const jauge = () => { if (e.state !== 'recording' || !$('.niveauMicro i')) return; oreille.getFloatTimeDomainData(t); $('.niveauMicro i').style.width = Math.min(100, 300 * Math.sqrt(t.reduce((a, x) => a + x * x, 0) / t.length)) + '%'; requestAnimationFrame(jauge); };
+    e.ondataavailable = x => bouts.push(x.data);
+    e.onstart = () => { if (!$('#bRec')) return; $$('#prise button').forEach(b => { b.disabled = b.id !== 'bRec'; }); bouton.textContent = 'Arrêter'; bouton.classList.add('rec', 'tourne'); $('#etatPrise').textContent = 'Parle maintenant.'; jauge(); };
+    e.onstop = async () => {
+      clearTimeout(limite); entree.disconnect();
+      if (e.annule) return;
+      const donnees = await new Blob(bouts, {type: e.mimeType}).arrayBuffer(), son = await contexte().decodeAudioData(donnees.slice(0)).catch(() => null), a = son && analyser(son);
+      if (!a) return $('#prise') && vue("Je n'ai pas entendu de voix. Rapproche-toi du micro et recommence.");
+      const v = {cle: m.cle, donnees, type: e.mimeType, instant: Date.now(), envoye: false, ...a};
+      try { await ranger(v); } catch { return $('#prise') && vue("Impossible d'enregistrer : la mémoire de l'appareil est pleine ou bloquée."); }
+      mesVoix.set(m.cle, v); navigator.storage?.persist?.().catch(() => {});
+      if ($('#prise') && L[i] === m) { vue(); ecouter(m); }
+    };
+    const limite = setTimeout(() => e.state === 'recording' && e.stop(), 15000);
+    e.start();
+  }
+  vue();
 }
 const ONGLETS = {
   ...Object.fromEntries(Object.entries(JEUX).map(([k, j]) => [k, {nom: j.nom, page: () => menu(k)}])),
@@ -1050,7 +1263,10 @@ function entete(dedans) {
 }
 function aller() {
   taire(); jeu = null; scrollTo(0, 0);
-  $('header').hidden = !profil;
+  const voix = location.hash.startsWith('#voix');
+  $('header').hidden = !profil || voix;
+  if (voix) return studio();
+  fermerMicro();
   if (!profil) return choixProfil();
   const [cle, niveau] = location.hash.slice(1).split('/');
   if (cle === 'reglages') { entete(true); return reglages(); }
@@ -1069,7 +1285,7 @@ let cacheDepuis = 0;
 document.addEventListener('visibilitychange', () => {
   if (jeu && document.hidden) jeu.quitte = true;
   if (document.hidden) { cacheDepuis = Date.now(); return synchro(); }
-  if (!jeu && !$('#partage') && Date.now() - cacheDepuis > 15 * 60000) changer();
+  if (!jeu && !$('#partage') && !$('.studio') && Date.now() - cacheDepuis > 15 * 60000) changer();
   synchro();
 });
 addEventListener('pagehide', taire);
