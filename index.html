@@ -301,10 +301,11 @@ function reunir(a, b) {
 const reunirTous = d => Object.fromEntries(Object.keys(JOUEURS).map(k => [k, reunir(etat.profils[k], d?.[k] || neuf())]));
 /* Texte indépendant de l'ordre des clés, pour savoir si quelque chose a changé. */
 const texteDe = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x < y ? -1 : 1)) : v);
-async function github(url, method = 'GET', corps) {
-  const r = await fetch(url, {method, cache: 'no-store', body: corps && JSON.stringify(corps), signal: AbortSignal.timeout?.(15000),
+async function github(url, method = 'GET', corps, {delai = 15000, lire = true} = {}) {
+  const r = await fetch(url, {method, cache: 'no-store', body: corps && JSON.stringify(corps), signal: AbortSignal.timeout?.(delai),
     headers: {Authorization: 'Bearer ' + etat.lien.jeton, Accept: 'application/vnd.github+json', ...(corps && {'Content-Type': 'application/json'})}});
   if (!r.ok) throw Object.assign(Error('GitHub ' + r.status), {statut: r.status});
+  if (!lire) { r.body?.cancel().catch(() => {}); return true; }
   return r.json();
 }
 const contenu = () => ({profils: etat.profils, appareils: etat.lien.appareils || [etat.appareil], ...(etat.lien.voix && {voix: etat.lien.voix})});
@@ -492,7 +493,7 @@ function analyser(son) {
   /* Un bruit isolé est bref ou bien plus faible que la voix. */
   const forte = Math.max(...zones.map(z => z[2])), net = z => Math.max(...u.slice(z[0], z[1] + 1)) > fort * .1;
   /* … sauf une consonne finale détachée, comme dans « presque » ou « sept » : courte, mais nette et toute proche. */
-  const bonnes = zones.filter((z, i) => z[1] - z[0] >= 8 && z[2] > forte * .12 || i && z[1] - z[0] >= 5 && z[0] - zones[i - 1][1] < 25 && net(z));
+  const bonnes = zones.filter((z, i) => z[1] - z[0] >= 8 && z[2] > forte * .12 || i && z[1] - z[0] >= 7 && z[0] - zones[i - 1][1] < 25 && net(z));
   if (!bonnes.length) return null;
   const a = debut + bonnes[0][0], b = debut + bonnes.at(-1)[1], voix = e.slice(a, b + 1).filter(x => x >= fort * .25), rms = Math.sqrt(voix.reduce((x, y) => x + y * y, 0) / voix.length);
   let max = 0; for (let k = a * pas; k < Math.min(d.length, (b + 1) * pas); k++) max = Math.max(max, Math.abs(d[k]));
@@ -1132,7 +1133,7 @@ function envoi(locales, message = '') {
     b.disabled = true;
     const dit = t => { if ($('#envoi')) envoi(locales, t); if ($('#bEnvoi')) $('#bEnvoi').disabled = true; };
     try { await envoyerVoix(dit); if ($('#envoi')) envoi(locales, 'Tout est envoyé. Tu peux demander à Claude de publier tes voix.'); }
-    catch (e) { if ($('#envoi')) envoi(locales, e.statut ? `GitHub a refusé l'envoi (erreur ${e.statut}). Réessaie, ou vérifie le partage dans les réglages.` : "L'envoi s'est interrompu. Vérifie la connexion et réessaie : ce qui est déjà parti ne sera pas renvoyé."); }
+    catch (e) { if ($('#envoi')) envoi(locales, e.statut ? `GitHub a refusé l'envoi (erreur ${e.statut}). Réessaie, ou vérifie le partage dans les réglages.` : `L'envoi s'est arrêté, il reste ${aEnvoyer().length} enregistrements. Vérifie la connexion et touche encore « Envoyer » : ce qui est déjà parti ne sera pas renvoyé.`); }
   };
 }
 /* Un fichier par morceau, dans un gist à part du bilan. Son identifiant est noté avec le bilan, pour les autres appareils. */
@@ -1143,10 +1144,18 @@ async function envoyerVoix(dit) {
   for (let lot; (lot = aEnvoyer().slice(0, 12)).length;) {
     const files = Object.fromEntries(lot.map(v => [`voix-${fichierVoix(v.cle).slice(5, 13)}.json`, {content: JSON.stringify({cle: v.cle, type: v.type, instant: v.instant, debut: v.debut, fin: v.fin, gain: v.gain, son: enTexte(v.donnees)}, null, 1)}]));
     let g = null;
-    if (lien.voix) try { g = await github(API + '/' + lien.voix, 'PATCH', {files}); } catch (e) { if (e.statut !== 404) throw e; }
+    /* GitHub renvoie tout le gist à chaque envoi, soit plusieurs Mo : on ne lit pas cette réponse. Une coupure est retentée trois fois. */
+    if (lien.voix) for (let essai = 1; !g; essai++) {
+      try { g = await github(API + '/' + lien.voix, 'PATCH', {files}, {delai: 60000, lire: false}); }
+      catch (e) {
+        if (e.statut === 404) break;
+        if (essai > 3 || e.statut === 401 || e.statut === 422) throw e;
+        dit(`${Math.min(fait, total)} sur ${total} envoyés, nouvel essai…`); await attendre(essai * 4000);
+      }
+    }
     if (!g) { lien.voix = (await github(API, 'POST', {description: "Voix enregistrées pour la piste de l'escargot", public: false, files})).id; sauver(); }
     for (const v of lot) if (mesVoix.get(v.cle) === v) { v.envoye = true; await ranger(v); }
-    fait += lot.length; dit(`${Math.min(fait, total)} sur ${total} envoyés…`);
+    fait += lot.length; dit(`${Math.min(fait, total)} sur ${total} envoyés. Garde cette page ouverte.`); await attendre(800);
   }
   await synchro();
 }
@@ -1174,7 +1183,10 @@ function studioSerie(serie) {
   };
   const ecouter = async m => { taire(); const moi = parole, v = mesVoix.get(m.cle), son = v && await sonDe(v); if (son && moi === parole) await jouer([{son, debut: v.debut, fin: v.fin, gain: v.gain}]); };
   async function prise() {
-    if (enregistreur?.state === 'recording') return enregistreur.stop();
+    if (enregistreur?.state === 'recording') {
+      /* On garde encore un quart de seconde : on appuie souvent avant d'avoir fini la dernière syllabe. */
+      const e = enregistreur; $('#bRec').disabled = true; setTimeout(() => e.state === 'recording' && e.stop(), 250); return;
+    }
     taire();
     const m = L[i], bouton = $('#bRec'); bouton.disabled = true;
     try { contexte().resume(); micro ||= await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: true, autoGainControl: true}}); }
