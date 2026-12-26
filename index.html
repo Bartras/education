@@ -493,7 +493,7 @@ function analyser(son) {
   /* Un bruit isolé est bref ou bien plus faible que la voix. */
   const forte = Math.max(...zones.map(z => z[2])), net = z => Math.max(...u.slice(z[0], z[1] + 1)) > fort * .1;
   /* … sauf une consonne finale détachée, comme dans « presque » ou « sept » : courte, mais nette et toute proche. */
-  const bonnes = zones.filter((z, i) => z[1] - z[0] >= 8 && z[2] > forte * .12 || i && z[1] - z[0] >= 7 && z[0] - zones[i - 1][1] < 25 && net(z));
+  const bonnes = zones.filter((z, i) => z[1] - z[0] >= 8 && z[2] > forte * .12 || i && z[1] - z[0] >= 5 && z[0] - zones[i - 1][1] < 18 && net(z));
   if (!bonnes.length) return null;
   const a = debut + bonnes[0][0], b = debut + bonnes.at(-1)[1], voix = e.slice(a, b + 1).filter(x => x >= fort * .25), rms = Math.sqrt(voix.reduce((x, y) => x + y * y, 0) / voix.length);
   let max = 0; for (let k = a * pas; k < Math.min(d.length, (b + 1) * pas); k++) max = Math.max(max, Math.abs(d[k]));
