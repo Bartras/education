@@ -37,7 +37,7 @@ Chaque réponse est aussi notée en détail (question, choix proposés, réponse
 
 ### Voix enregistrées par la famille
 
-« Enregistrer les voix », sur l'écran « Qui joue ? », permet de dire soi-même les textes du jeu, en 188 morceaux réutilisables. Les prises restent sur l'appareil. Le bouton d'envoi les copie dans un gist secret, puis `outils/publier_voix.py` les ajoute au site dans `voix/perso/`. Un texte dont il manque un morceau garde la voix de synthèse.
+« Enregistrer les voix », sur l'écran « Qui joue ? », permet de dire soi-même les textes du jeu, en 190 morceaux réutilisables. Les prises restent sur l'appareil. Le bouton d'envoi les copie dans un gist secret, puis `outils/publier_voix.py` les ajoute au site dans `voix/perso/`. Un texte dont il manque un morceau garde la voix de synthèse.
 
 ## Pour les développeurs
 

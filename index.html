@@ -958,11 +958,20 @@ async function lire(moi) {
   await dire(q.texte);
   if (etat.voix && actif()) moi.lue ||= Date.now();
   if (!q.lus || !etat.voix) return;
-  for (const b of $$('.choix button')) {
+  /* Le temps de comprendre la question, puis une réponse à la fois, bien séparées. */
+  await attendre(2000);
+  const boutons = $$('.choix button');
+  for (const [i, b] of boutons.entries()) {
+    if (!actif()) return;
+    const nom = q.choix[b.dataset.i].nom, phrase = (i && i === boutons.length - 1 ? "Ou alors, c'est " : "Est-ce que c'est ") + nom + ' ?';
+    /* Sans enregistrement de cette petite phrase, on dit la réponse seule. */
+    const texte = await enregistre(phrase) ? phrase : nom;
     if (!actif()) return;
     b.classList.add('lu');
-    await dire(q.choix[b.dataset.i].nom);
+    await dire(texte);
+    if (actif()) await attendre(400);
     b.classList.remove('lu');
+    if (actif()) await attendre(900);
   }
 }
 /* Sans partage, l'appareil garde les 3000 dernières réponses. */
@@ -1090,7 +1099,8 @@ const SERIES = (() => {
       ...C.map(c => `Je suis ${c}.`), ...F.map(f => `Je suis un ${f}.`), ...C.map(c => `Je ne suis pas ${c}.`), ...F.map(f => `Je ne suis pas un ${f}.`), 'Qui suis-je ?']],
     ['Jours de la semaine', [...semaine, 'Quel jour vient juste après mardi ?', 'Quel jour vient juste avant mardi ?', "Juste après mardi, c'est mercredi.", 'Quel jour vient entre lundi et mercredi ?', "Entre lundi et mercredi, c'est mardi.",
       "Aujourd'hui, c'est lundi. Quel jour serons-nous demain ?", 'Demain, ce sera mardi.', 'Quel jour étions-nous hier ?', "Hier, c'était dimanche.", 'Quel jour serons-nous après-demain ?', 'Après-demain, ce sera mercredi.',
-      'Quel jour étions-nous avant-hier ?', "Avant-hier, c'était samedi."]],
+      'Quel jour étions-nous avant-hier ?', "Avant-hier, c'était samedi.",
+      "Est-ce que c'est mardi ?", "Ou alors, c'est vendredi ?"]],
     ['Journée, saisons et histoires', [...cles(MOMENTS), ...ACTIVITES.map(a => a[1]), ...annee, ...INDICES_SAISON.map(a => a[1]), "Quelle saison vient juste après l'hiver ?", "Qu'est-ce qui vient en premier ?", "Qu'est-ce qui vient en dernier ?",
       "C'est le début de l'histoire.", "C'est la fin de l'histoire.", 'Que se passe-t-il juste après ?', 'Que se passe-t-il juste avant ?', "Voilà l'histoire dans l'ordre."]],
     ['Nombres de 21 à 40', nombres(21, 40)],
