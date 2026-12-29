@@ -122,6 +122,9 @@ main:has(#jeu){padding:8px 10px 12px;max-width:1200px}
 .choix.rangs .oui::before,.choix.rangs .non::before{top:50%;margin-top:-18px;left:-8px;margin-left:0}
 .choix .oui::before{content:"✓";background:#2d7a3e}
 .choix .non::before{content:"✕";background:var(--tomate)}
+.choix .maintien{touch-action:none;-webkit-touch-callout:none}
+.choix .maintien::after{content:"";position:absolute;inset:0;border-radius:17px;background:var(--miel);opacity:.45;transform:scaleX(0);transform-origin:left;pointer-events:none}
+.choix .tenu::after{transform:none;transition:transform var(--appui) linear}
 .choix button.lu{background:var(--bave);outline:5px solid var(--miel)}
 
 /* Logique et Temps */
@@ -948,8 +951,29 @@ function poser() {
   ajuster();
   $('.voix').onclick = () => { if (!moi.fini) lire(moi); };
   /* Un seul appui par question : toucher une réponse la valide. */
-  $$('.choix button').forEach(b => b.onclick = () => repondre(q.choix[b.dataset.i].ok, b));
+  $$('.choix button').forEach(b => {
+    const valider = () => { if (jeu === moi && moi.q === q) repondre(q.choix[b.dataset.i].ok, b); };
+    if (profil === 'parent' && moi.nom === 'maths') maintenir(b, valider); else b.onclick = valider;
+  });
   lire(moi);
+}
+/* À l'essai, profil parent et maths seulement : la réponse compte si le doigt reste en place, pas s'il effleure en comptant. */
+const APPUI = 500;
+function maintenir(b, valider) {
+  let minuteur = 0, doigt = null, x = 0, y = 0;
+  const lacher = () => { clearTimeout(minuteur); doigt = null; b.classList.remove('tenu'); };
+  b.classList.add('maintien'); b.style.setProperty('--appui', APPUI + 'ms');
+  b.onpointerdown = e => {
+    if (e.button || jeu.fini) return;
+    lacher(); doigt = e.pointerId; x = e.clientX; y = e.clientY;
+    b.classList.add('tenu');
+    minuteur = setTimeout(() => { lacher(); if (b.isConnected) valider(); }, APPUI);
+  };
+  b.onpointermove = e => { if (e.pointerId === doigt && Math.hypot(e.clientX - x, e.clientY - y) > 30) lacher(); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = e => { if (e.pointerId === doigt) lacher(); };
+  b.oncontextmenu = e => e.preventDefault();
+  /* Clavier et lecteur d'écran : un clic sans pointeur valide directement. */
+  b.onclick = e => { if (!e.detail && !e.pointerType) valider(); };
 }
 /* Lit la consigne puis, pour les réponses écrites, chaque réponse en la montrant. */
 async function lire(moi) {
