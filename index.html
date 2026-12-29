@@ -958,7 +958,7 @@ function poser() {
   lire(moi);
 }
 /* À l'essai, profil parent et maths seulement : la réponse compte si le doigt reste en place, pas s'il effleure en comptant. */
-const APPUI = 500;
+const APPUI = 400;
 function maintenir(b, valider) {
   let minuteur = 0, doigt = null, x = 0, y = 0;
   const lacher = () => { clearTimeout(minuteur); doigt = null; b.classList.remove('tenu'); };
