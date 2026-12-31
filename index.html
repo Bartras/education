@@ -953,11 +953,11 @@ function poser() {
   /* Un seul appui par question : toucher une réponse la valide. */
   $$('.choix button').forEach(b => {
     const valider = () => { if (jeu === moi && moi.q === q) repondre(q.choix[b.dataset.i].ok, b); };
-    if (profil === 'parent' && moi.nom === 'maths') maintenir(b, valider); else b.onclick = valider;
+    if (moi.nom === 'maths') maintenir(b, valider); else b.onclick = valider;
   });
   lire(moi);
 }
-/* À l'essai, profil parent et maths seulement : la réponse compte si le doigt reste en place, pas s'il effleure en comptant. */
+/* Maths seulement : la réponse compte si le doigt reste en place, pas s'il effleure en comptant. */
 const APPUI = 400;
 function maintenir(b, valider) {
   let minuteur = 0, doigt = null, x = 0, y = 0;
